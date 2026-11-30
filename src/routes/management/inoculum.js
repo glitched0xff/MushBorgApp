@@ -33,7 +33,7 @@ router.get('/',async  (req, res) => {
 
     //console.log(containerDD)
     let storagesDD=await dropDownGenerator("storage")
-    let substrateDD=await dropDownGenerator("substrate","INOCULUM","DESC",0)
+    let substrateDD=await dropDownGenerator("substrate","INOCULUM","DESC",360)
     let sampleTypeDD=await dropDownGenerator("dropDown","sampleType")
     // Inoculi degli inoculi
     //let inoculums=await db.inoculum.findAll({include:{model:db.mushElement, where:{type:"INOCULUM"}}})
