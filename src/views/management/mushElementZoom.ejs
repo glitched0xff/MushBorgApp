@@ -121,7 +121,7 @@
               
                <% } else {%> 
                 <div class="row">
-                  <div class="col-5">
+                  <div class=" col-lg-5 col-md-12">
                 <div class="btn-group w-100" role="group" >
                   <% if(filterCategory=="INOCULUM") {%>
                   <a href="/inoculum?incoulumCode=<%= parentElement.code_inoculum %>" target="_blank" class="btn btn-secondary btn-xs p-1">
@@ -147,7 +147,8 @@
                          <i class="fas fa-mobile fa-sm   mx-1"></i> Interfaccia semplificata </a>
               </div> 
               </div>
-                <div class="col">
+
+              <div class="col">
                 <i class="fa fa-times-circle text-danger p-1 mx-1" aria-hidden="true"></i> <span class=""><%= mushElement.pickReasonDesc%> <%= mushElement.pick_date %> </span>
               </div>
               
@@ -549,14 +550,15 @@
           <div class="card w-100 ">
             <div class="card-header"  >
               <h3 class="card-title">Annotazioni elemento
+                
+              </h3>
+              <div class="card-tools">
                 <% if (mushElement.active==1){%>
               <button class="btn btn-xs btn-primary mx-1" id="addMushElementNote_Btn"> 
               <i class="fas fa-plus"></i> 
                 Aggiungi una nota
               </button>
               <% } %>
-              </h3>
-              <div class="card-tools">
                 <!-- <div class="btn-group">
                       <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" data-offset="-52" aria-expanded="false">
                         <i class="fas fa-bars"></i>
@@ -805,6 +807,132 @@
                 </div>
               </div>
               </div>
+          <!--  Card Dati step-->
+          <div class="card w-100">
+            <div class="card-header"  >
+              <h3 class="card-title">Step
+                <span id="totalPath" class="badge badge-pill badge-secondary ml-3 "></span>
+              
+              </h3>
+              <div class="card-tools">
+                   <% if (mushElement.active==1){%>
+              <button type="button" class="btn btn-primary btn-xs" data-toggle="modal" data-target="#addStep_Mdl">
+              <i class="fas fa-plus"></i> 
+                Aggiungi step
+              </button>
+              <% } %>
+                <button type="button" class="btn btn-tool" data-card-widget="maximize"><i class="fas fa-expand"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <style type="text/css">
+                /* ---------- Base (desktop) ---------- */
+                .timeline-steps {
+                    display: flex;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                }
+
+                .timeline-steps .timeline-step {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    position: relative;
+                    margin: 1rem .5rem;
+                }
+
+                .timeline-steps .timeline-content {
+                    width: 7rem;
+                    text-align: center;
+                }
+                .timeline-steps .timeline-content .inner-circle {
+                    display: block;
+                    box-sizing: border-box;
+                    width: 1.5rem;
+                    height: 1.5rem;
+                    margin: 0 auto;
+                    border: .25rem solid var(--ring-color, #3b82f6);
+                    border-radius: 50%;
+                    background-color: var(--dot-color, #3b82f6);
+                    background-clip: padding-box;
+                }
+
+                @media (min-width: 768px) {
+                    .timeline-steps .timeline-step:not(:last-child):after {
+                        content: "";
+                        display: block;
+                        position: absolute;
+                        left: 4.5rem;
+                        top: .625rem;
+                        width: 6rem;
+                        border-top: .25rem dotted #f63b3b;
+                    }
+                }
+
+                /* ---------- Mobile: verticale ---------- */
+                @media (max-width: 767.98px) {
+                    .timeline-steps {
+                        flex-direction: column;
+                        flex-wrap: nowrap;
+                        justify-content: flex-start;
+                        align-items: stretch;
+                        padding: 0 1rem;
+                    }
+
+                    .timeline-steps .timeline-step {
+                        align-items: stretch;
+                        margin: 0 0 1.5rem 0;
+                    }
+                    .timeline-steps .timeline-step:last-child {
+                        margin-bottom: 0;
+                    }
+
+                    /* pallino a sinistra, testo a destra */
+                    .timeline-steps .timeline-content {
+                        display: grid;
+                        grid-template-columns: 1.5rem 1fr;
+                        column-gap: .75rem;
+                        width: 100%;
+                        text-align: left;
+                    }
+                    .timeline-steps .timeline-content .inner-circle {
+                        grid-row: 1 / span 2;
+                        grid-column: 1;
+                        align-self: start;
+                        margin: 0;
+                    }
+                    .timeline-steps .timeline-content p {
+                        grid-column: 2;
+                        margin-top: 0 !important; /* annulla il mt-3 */
+                    }
+
+                    /* Linea tratteggiata verticale
+                      left   = .75rem (centro pallino) - .125rem (metà spessore) = .625rem
+                      top    = 1.5rem (pallino) + .25rem (stacco) = 1.75rem
+                      bottom = -(1.5rem di margine - .25rem di stacco) = -1.25rem */
+                    .timeline-steps .timeline-step:not(:last-child):after {
+                        content: "";
+                        display: block;
+                        position: absolute;
+                        left: .625rem;
+                        top: 1.75rem;
+                        bottom: -1.25rem;
+                        border-left: .25rem dotted #f63b3b;
+                    }
+                }
+            </style>
+                <div class="row">
+                  
+                  <div class="col-12">
+                    <div class="timeline-steps aos-init aos-animate" data-aos="fade-up" id="stepSchema_WRP">
+                      
+                        
+                    </div>
+                    
+                  </div>
+                </div>
+          </div>
+        </div>
           <!-- Dati strain -->
           <div class="card w-100 collapsed-card">
             <div class="card-header"  data-card-widget="collapse">
@@ -1082,7 +1210,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="pick_MdlLabel">Modal title</h5>
+        <h5 class="modal-title" id="pick_MdlLabel">Pick elemento</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -1146,6 +1274,11 @@
                     Dopo il prelievo l'elemento non sarà più modificabile.
                   </div>
                   <button type="button" class="btn btn-primary btn-xs" id="pickDelete_Btn">Salva prelievo</button>
+                </div>
+                  <div class="row w-100 mt-2 " id="errorDumpWrp" role="alert" style="display: none;">
+                  <div class="alert alert-warning w-100 text-center text-sm " role="alert" id="errorDump">
+                    
+                  </div>
                 </div>
         </form>
       </div>
@@ -1268,13 +1401,8 @@
                 <i class="fas fa-file-csv"></i> Esporta Csv 
               </button>
             </div>
-           <!-- 1. CAMBIO FONDAMENTALE: Avvolgi tutto in una colonna a tutta larghezza -->
             <div class="col-12">
-              
-              <!-- Contenitore delle linguette (Tab) -->
               <ul class="nav nav-tabs" id="myTab" role="tablist"></ul>
-
-              <!-- Contenitore dei pannelli con i grafici (Tab Content) -->
               <div class="tab-content" id="myTabContent" style="padding-top: 20px;"></div>
             </div> 
           
@@ -1328,9 +1456,38 @@
     </div>
   </div>
  </div>
+ <!-- Modal aggiungi step manualmente-->
+<div class="modal fade" id="addStep_Mdl" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Aggiungi step manualmente</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+      </div>
+      <div class="modal-body">
+          <form id="stepIns_FRM">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                        <label for="stepManual_FLD">Seleziona lo step:</label>
+                        <select class="form-control" name="stepManual_FLD" id="stepManual_DD">
+                          
+                        </select>
+                      </div>
+              </div>
+              <div class="col-12">
+                  <input type="hidden"  name="id" value="<%= mushElement.id %>">
+                  <button type="button" class="btn btn-primary btn-sm " id="saveStep_Btn"> Salva </button>          
+              </div>
+            </div>
+             </form>    
+      </div>
+    </div>
+  </div>
+</div>
  <!-- Modal genera pdf -->
-  <!-- Button trigger modal -->
-  
   <div class="modal fade" id="generatePdf_Mdl" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
@@ -1392,6 +1549,7 @@
       </div>
     </div>
   </div>
+ 
  <!-- Loading -->
 <style>
   #loadingOverlay {
@@ -1433,7 +1591,7 @@
 <script>  
 
  let HttpError =<%= error %> 
- console.log(HttpError)
+ //console.log(HttpError)
 if (HttpError==false){
  var mushElement =<%- JSON.stringify(mushElement) %> 
  var stageDD =<%- JSON.stringify(stageDD) %> 
@@ -1450,18 +1608,18 @@ if (HttpError==false){
   var fromIotData, toIotData, storageIdIot // Data globale per export CSV dati Iot
 }
 
-console.log(parentElement)
+//console.log(parentElement)
 
 
 //Draw Element NOTE table
 async function drawElementNote(idMushElement){
-  console.log(idMushElement)
+  //console.log(idMushElement)
   $.ajax({
     type: "GET",
     url: "/mushElement/getMushElementNote?idElement="+idMushElement+"&filterCategoryNote="+mushElement.type,
     success: function (response) {
-      console.log("response")
-      console.log(response)
+      //console.log("response")
+      //console.log(response)
       let html=""
       if(response.mushElementNotes.length>0){
         for (let i = 0; i < response.mushElementNotes.length; i++) {
@@ -1546,8 +1704,8 @@ async function getMovimentation(){
     type: "GET",
     url: "/mushElement/getMoviementation?id="+mushElement.id+"&filterCategory="+filterCategory,
     success: function (response) {
-      console.log(response)
-      console.log("..")
+      //console.log(response)
+      //console.log("..")
       let storageStory=response.storageStory
       storages=response.storages
       let html=""
@@ -1598,8 +1756,7 @@ async function getSensorData(storageId,from,to,sampleSize=100) {
   return sensorData
 }
 
-async function drawGraph(labels,dataSet,cl) {
-  
+async function drawGraph(labels,dataSet,cl) { 
   let sensorChart = new Chart(sensorChartCtx, {
         type: 'line',
         options: {
@@ -1624,19 +1781,91 @@ async function drawGraph(labels,dataSet,cl) {
       sensorChart.update()
 }
 
+// update step
+async function drawStep() {
+  await $.ajax({
+    type: "GET",
+    url: "/mushElement/giveElementPath?id=" + mushElement.id,
+    success: function (response) {
+      let step = response.step
+      let totalDays = 0
+      let html = ""
+      step.forEach((elem, index) => {
+        totalDays += elem.delta_days
+        html += `<div class="timeline-step">
+    <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
+      <div class="inner-circle" style="--ring-color: ${elem.borderColor}; --dot-color: ${elem.color};"></div>
+        <p class="h6 mt-3 mb-1">${elem.step_code}</p>
+        <p class="h6 text-muted mb-0 mb-lg-0">
+          <span style="font-size: 0.8rem;">
+          ${elem.step_description}<br>
+          ${elem.recorded_at ? new Date(elem.recorded_at).toLocaleString('it-IT', {
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+        }) : '-'}<br></span>
+`
+        if ((index > 0) && (parseInt(elem.delta_days, 10) != 0)) {
+          html += parseInt(elem.delta_days, 10) + " giorni"
+        }
+        html += "</p></div></div>"
+      })
+      let s13=step.find((item) => item.step_code === "S13")
+      let diffDat=0
+      if (!s13) {
+        diffDat = parseInt(moment().diff(moment(step.at(-1).recorded_at), 'days', true))
+        html += `<div class="timeline-step">
+        <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
+          <div class="inner-circle" style="--ring-color: #011816; --dot-color: #09C8B8;"></div>
+            <p class="h6 mt-3 mb-1">Now</p>
+            <p class="h6 text-muted mb-0 mb-lg-0">
+              <span style="font-size: 0.8rem;">${diffDat}<br></span>
+            </p></div></div>`
+      }
+      totalDays+=diffDat
+      $("#stepSchema_WRP").html(html)
+      $("#totalPath").html("Ciclo totale: " + parseInt(totalDays)+" giorni")
+    }
+  });
+}
 
+// avaible message step
+async function giveAvaibleMessage(){
+  $.ajax({
+    type: "GET",
+    url: "/mushElement/avaibleStepList?id=" + mushElement.id,
+    success: function (response) {
+      let html=""
+      let avaibleStepList=response.avaibleStepList
+      if (avaibleStepList.length>0){
+          html+=`<option disbled>Seleziona uno step</option>`
+          avaibleStepList.forEach(sl=>{
+            let isSelectable=!sl.isSelectable?"disabled":""
+            html+=`<option ${isSelectable} value="${sl.step_code}">${sl.name}</option>`
+            
+          })
+          $("#saveStep_Btn").attr("disabled",false)
+        }
+      else{
+          html+=`<option disbled>Non ci sono step selezionabili</option>`
+          $("#saveStep_Btn").attr("disabled",true)
+      }
+      $("#stepManual_DD").html(html)
+    }
+  })
+}
 
 // docReady
 $(document).ready(async function () {
-
-
+  await giveAvaibleMessage()
+  await drawStep()
   if (HttpError==false){
   $(document).on('click', '[data-toggle="lightbox"]', function(event) {
                 event.preventDefault();
                 $(this).ekkoLightbox();
             });
   // init   
-  console.log(mushElement)
+  //console.log(mushElement)
    await getMovimentation()
     
   switch (filterCategory) {
@@ -1715,7 +1944,7 @@ $(document).ready(async function () {
           $('#dt_stop_DT').val(data)
       });
   drawElementNote(mushElement.id)
-  console.log(mushElement)
+  //console.log(mushElement)
   drawElementHarvest(mushElement.mushElementHarvests)
   $("#dt_start_DT").on("change.datetimepicker", function (e) {
             $('#dt_end_DT').datetimepicker('date', moment(e.date).add(15, 'd'));
@@ -1752,21 +1981,19 @@ $(document).ready(async function () {
     }
   })
 
-  $("#printCode_Btn").click(function (e) { 
+$("#printCode_Btn").click(function (e) { 
     e.preventDefault();
     $.ajax({
       type: "GET",
       url: "/mushElement/getQrElement?elementCode="+mushElement.element_code,
       success: function (response) {
-        console.log(response)
         $("#qrCode_Img").html( `<img src="${response.qrCode} " alt="${mushElement.element_cod}" />`)
         $("#qrCode_Mdl").modal("show")
       },
       error:function(err){
         console.log(err)
       }
-    });
-    
+    }) 
   });
   
   // Element
@@ -1776,7 +2003,7 @@ $(document).ready(async function () {
       type: "GET",
       url: "/mushElement/getQrElement?id="+idElement,
       success: function (response) {
-        console.log(response)
+        //console.log(response)
         let img=`<img src="${response.qrCode}"  />`
         $("#qrcode").html(img)
         $("#qrCode_Mdl").modal("show")
@@ -1840,8 +2067,8 @@ $(document).ready(async function () {
 
     if (checkForm("pick_Frm")){
       let deleteFlag=$("#deleteElem").is(":checked");
-      console.log(deleteFlag)
-      console.log("--")
+      //console.log(deleteFlag)
+      //console.log("--")
       if (confirm("Vuoi continuare?")){
         $.ajax({
           type: "PUT",
@@ -1853,7 +2080,17 @@ $(document).ready(async function () {
             }else{
               window.location.replace("/mushElement/singleMushElement?id="+idMushElement+"&filterCategory="+filterCategory ); 
             }
-          }
+          },
+          error: function(jqXHR) {
+              const dumpError = jqXHR.responseJSON.dumpError;
+              if(dumpError){
+                $("#errorDump").html("Magazzino di scarico non configurato")
+                 $("#errorDumpWrp").show()
+              }else{
+                $("#errorDump").html("Eroore generico")
+                $("#errorDumpWrp").show()
+              }
+            }
         });
       } else {
         $('#pick_Mdl').modal('hide')
@@ -1905,7 +2142,7 @@ $(document).ready(async function () {
         formdata.delete(fileKey);
         formdata.append(fileKey, newFile);
 
-        console.log("Immagine convertita e ridimensionata");
+        //console.log("Immagine convertita e ridimensionata");
       } catch (err) {
         console.error(err);
         alert("Errore elaborazione immagine");
@@ -1920,13 +2157,13 @@ $(document).ready(async function () {
       processData: false,
       contentType: false,
       beforeSend: function () {
-        console.log("before")
+        //console.log("before")
         $("#loadingOverlay").fadeIn(200);
       },
       
       success: async function (response) {
-        console.log("Response")
-        console.log(response)
+        //console.log("Response")
+        //console.log(response)
           if (response.error==true){
             alert(response.data)
           }else{
@@ -1939,7 +2176,7 @@ $(document).ready(async function () {
         console.log(err)
       },
       complete: function () {
-        console.log("Completato Upload")
+        //console.log("Completato Upload")
         $("#loadingOverlay").fadeOut(200);
       }
     });
@@ -1956,7 +2193,7 @@ $(document).ready(async function () {
     e.preventDefault()
       let idMushElementNote=$(this).attr("idmushelementnote")
       let idMushElement=$(this).attr("idmushelementnote")
-      console.log(idMushElementNote,idMushElement)
+      //console.log(idMushElementNote,idMushElement)
       let c=confirm(`Stai eliminando una nota, vuoi continuare? `)
       if (c==true){
         $.ajax({
@@ -2145,6 +2382,7 @@ $(document).ready(async function () {
         $("#insertHarvest_Mdl").modal("hide")
         $("#harvest_weight").val("").removeClass("border-danger border-success")
         drawElementHarvest(response.harvest)
+        drawStep()
       }     
     });
     }
@@ -2189,12 +2427,12 @@ $(document).ready(async function () {
   });
 
   $("#genPdf_Btn").click(function (e) { 
-e.preventDefault();
-let chk=$("#chk_Frm").serialize()
-console.log(chk)
-window.open('/mushElement/generatePdf?elementCode='+mushElement.element_code+'&'+chk, '_blank');
+  e.preventDefault();
+  let chk=$("#chk_Frm").serialize()
+  console.log(chk)
+  window.open('/mushElement/generatePdf?elementCode='+mushElement.element_code+'&'+chk, '_blank');
 
-});
+  });
 
 /* Rating */
     $('.star').change(function(e) {
@@ -2218,6 +2456,26 @@ window.open('/mushElement/generatePdf?elementCode='+mushElement.element_code+'&'
       }
     });
    
+/** Step */
+$("#saveStep_Btn").click(function(e){
+  e.preventDefault();
+  let c=confirm("Stai inserendo uno step manualmente, vuoi continuare?")
+  console.log($("#stepManual_DD").val())
+  if($("#stepManual_DD").val()){
+    if(c==true){
+        $.ajax({
+          type: "POST",
+          url: "/mushElement/insertStep",
+          data:$("#stepIns_FRM").serialize(),
+          success: function (response) {
+              window.location="/mushElement/singleMushElement?id="+mushElement.id+"&filterCategory="+mushElement.type
+            }
+          })
+      }
+    } else {
+        alert("Non hai selezionato lo step")
+      }
+})
 
   // Default
   $("#backToMain_Btn").click(function (e) { 

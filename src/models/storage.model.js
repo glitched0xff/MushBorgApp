@@ -44,6 +44,7 @@ module.exports = (sequelize, Sequelize) => {
       cap:{type: Sequelize.STRING}, 
       lat:{type: Sequelize.STRING}, 
       long:{type: Sequelize.STRING}, 
+      isDump:{type: Sequelize.INTEGER}
     });
     Storage.associate = (models) => {
          Storage.hasMany(models.mushElement, {foreignKey: "storageId"});

@@ -12,7 +12,7 @@ lerna-debug.log*
 # OS files
 .DS_Store
 **/ .DS_Store
-public/.DS_Store
+public/.DS_Storeq
 public/imgMushEleNote/.DS_Store
 
 # IDE / Editor configuration
@@ -108,3 +108,5 @@ noUpload/
 **/noUpload/
 
 
+src/tspl.js
+.gitignore

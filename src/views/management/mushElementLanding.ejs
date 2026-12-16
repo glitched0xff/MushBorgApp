@@ -261,6 +261,110 @@
                   </div>
                     </div>
                   </div>
+                  <!--  Card Dati step-->
+                  <div class="col-12 mx-auto my-2">
+                    <div class="card w-100  mx-auto collapsed-card">
+                      <div class="card-header"  data-card-widget="collapse">
+                      <h3 class="card-title">Step
+                        <span id="totalPath" class="badge badge-pill badge-secondary ml-3 " style="font-size: 0.7rem;"></span>
+                      </h3>
+                      <div class="card-tools">
+                          <% if (mushElement.active==1){%>
+                            <button type="button" class="btn btn-primary btn-xs" data-toggle="modal" data-target="#addStep_Mdl">
+                            <i class="fas fa-plus"></i> 
+                              Aggiungi step
+                            </button>
+                            <% } %>
+                      </div>
+                      </div>
+                      <div class="card-body py-0">
+                          <style type="text/css">
+                              /* ---------- Timeline Verticale Compatta ---------- */
+                              .timeline-steps {
+                                display: flex;
+                                flex-direction: column;
+                                align-items: stretch;
+                                padding: 0.25rem 0.5rem;
+                              }
+
+                              .timeline-steps .timeline-step {
+                                position: relative;
+                                padding-bottom: 0.85rem;
+                                margin: 0;
+                              }
+
+                              .timeline-steps .timeline-step:last-child {
+                                padding-bottom: 0;
+                              }
+
+                              /* Griglia compatta: pallino a sinistra, titolo e dettagli a destra */
+                              .timeline-steps .timeline-content {
+                                display: grid;
+                                grid-template-columns: 1rem 1fr;
+                                column-gap: 0.65rem;
+                                align-items: start;
+                                width: 100%;
+                                text-align: left;
+                              }
+
+                              .timeline-steps .timeline-content .inner-circle {
+                                grid-column: 1;
+                                grid-row: 1 / span 2;
+                                box-sizing: border-box;
+                                width: 1rem;
+                                height: 1rem;
+                                margin-top: 0.15rem;
+                                border: 0.2rem solid var(--ring-color, #3b82f6);
+                                border-radius: 50%;
+                                background-color: var(--dot-color, #3b82f6);
+                                background-clip: padding-box;
+                                position: relative;
+                                z-index: 1;
+                              }
+
+                              /* Titolo (es. S01 / Now) */
+                              .timeline-steps .timeline-content p:first-of-type {
+                                grid-column: 2;
+                                margin: 0 !important;
+                                font-size: 0.85rem;
+                                font-weight: 600;
+                                line-height: 1.2;
+                              }
+
+                              /* Sottotitolo / Descrizione (es. Inoculo / 02/12/26) */
+                              .timeline-steps .timeline-content p:last-of-type {
+                                grid-column: 2;
+                                margin: 0.1rem 0 0 0 !important;
+                                font-size: 0.75rem;
+                                line-height: 1.25;
+                              }
+
+                              .timeline-steps .timeline-content p:last-of-type span {
+                                font-size: 0.75rem !important;
+                              }
+
+                              /* Linea verticale tratteggiata centrata sul pallino da 1rem */
+                              .timeline-steps .timeline-step:not(:last-child)::after {
+                                content: "";
+                                display: block;
+                                position: absolute;
+                                /* Centro pallino (0.5rem) - metà spessore linea (0.09375rem) */
+                                left: 0.406rem;
+                                top: 1.25rem;
+                                bottom: 0.05rem;
+                                border-left: 3px dotted #f63b3b;
+                              }
+                            </style>
+                            <div class="row">
+                              <div class="col-12">
+                                <div class="timeline-steps aos-init aos-animate" data-aos="fade-up" id="stepSchema_WRP">
+                              </div>
+                              </div>
+                            </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- Btn Metti in fruttificazione -->
                   <div class="col-12 mx-auto my-2">
                     <% if ((mushElement.type=="SPAWN")&&(mushElement.active==1)){
@@ -402,7 +506,43 @@
                   </div>
                   <button type="button" class="btn btn-primary btn-xs" id="pickDelete_Btn">Salva prelievo</button>
                 </div>
+<div class="row w-100 mt-2 " id="errorDumpWrp" role="alert" style="display: none;">
+                  <div class="alert alert-warning w-100 text-center text-sm " role="alert" id="errorDump">
+                    
+                  </div>
+                </div>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+ <!-- Modal aggiungi step manualmente-->
+<div class="modal fade" id="addStep_Mdl" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Aggiungi step manualmente</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+      </div>
+      <div class="modal-body">
+          <form id="stepIns_FRM">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                        <label for="stepManual_FLD">Seleziona lo step:</label>
+                        <select class="form-control" name="stepManual_FLD" id="stepManual_DD">
+                          
+                        </select>
+                      </div>
+              </div>
+              <div class="col-12">
+                  <input type="hidden"  name="id" value="<%= mushElement.id %>">
+                  <button type="button" class="btn btn-primary btn-sm " id="saveStep_Btn"> Salva </button>          
+              </div>
+            </div>
+             </form>    
       </div>
     </div>
   </div>
@@ -544,8 +684,109 @@ function drawNoteTable(limit=10){
     }
   });
 }
+// avaible message step
+async function giveAvaibleMessage(){
+  $.ajax({
+    type: "GET",
+    url: "/mushElement/avaibleStepList?id=" + mushElement.id,
+    success: function (response) {
+      let html=""
+      let avaibleStepList=response.avaibleStepList
+      if (avaibleStepList.length>0){
+          html+=`<option disbled>Seleziona uno step</option>`
+          avaibleStepList.forEach(sl=>{
+            let isSelectable=!sl.isSelectable?"disabled":""
+            html+=`<option ${isSelectable} value="${sl.step_code}">${sl.name}</option>`
+            
+          })
+          $("#saveStep_Btn").attr("disabled",false)
+        }
+      else{
+          html+=`<option disbled>Non ci sono step selezionabili</option>`
+          $("#saveStep_Btn").attr("disabled",true)
+      }
+      $("#stepManual_DD").html(html)
+    }
+  })
+}
+
+// update step
+async function drawStep() {
+  await $.ajax({
+    type: "GET",
+    url: "/mushElement/giveElementPath?id=" + mushElement.id,
+    success: function (response) {
+      let step = response.step
+      let totalDays = 0
+      let html = ""
+      step.forEach((elem, index) => {
+        totalDays += elem.delta_days
+        html += `<div class="timeline-step">
+    <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
+      <div class="inner-circle" style="--ring-color: ${elem.borderColor}; --dot-color: ${elem.color};"></div>
+        <p class="h6 mt-3 mb-1">${elem.step_code} -
+          <span style="font-size: 0.8rem; font-weight: normal">
+          ${elem.step_description} 
+          ${elem.recorded_at ? new Date(elem.recorded_at).toLocaleString('it-IT', {
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+        }) : '-'}</span>
+`
+        if ((index > 0) && (parseInt(elem.delta_days, 10) != 0)) {
+          html += parseInt(elem.delta_days, 10) + " giorni"
+        }
+        html += "</div></div>"
+      })
+      let s13=step.find((item) => item.step_code === "S13")
+      let diffDat=0
+      if (!s13) {
+        diffDat = parseInt(moment().diff(moment(step.at(-1).recorded_at), 'days', true))
+        html += `<div class="timeline-step">
+        <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
+          <div class="inner-circle" style="--ring-color: #011816; --dot-color: #09C8B8;"></div>
+            <p class="h6 mt-3 mb-1">Now
+            <span style="font-size: 0.8rem; font-weight: normal">
+              <span style="font-size: 0.8rem;"> - ${diffDat} giorni</span>
+            </div></div>`
+      }
+      totalDays+=diffDat
+      $("#stepSchema_WRP").html(html)
+      $("#totalPath").html("Ciclo totale: " + parseInt(totalDays)+" giorni")
+    }
+  });
+}
+
+// avaible message step
+async function giveAvaibleMessage(){
+  $.ajax({
+    type: "GET",
+    url: "/mushElement/avaibleStepList?id=" + mushElement.id,
+    success: function (response) {
+      let html=""
+      let avaibleStepList=response.avaibleStepList
+      if (avaibleStepList.length>0){
+          html+=`<option disbled>Seleziona uno step</option>`
+          avaibleStepList.forEach(sl=>{
+            let isSelectable=!sl.isSelectable?"disabled":""
+            html+=`<option ${isSelectable} value="${sl.step_code}">${sl.name}</option>`
+            
+          })
+          $("#saveStep_Btn").attr("disabled",false)
+        }
+      else{
+          html+=`<option disbled>Non ci sono step selezionabili</option>`
+          $("#saveStep_Btn").attr("disabled",true)
+      }
+      $("#stepManual_DD").html(html)
+    }
+  })
+}
 
 $(document).ready(async function () {
+  await giveAvaibleMessage()
+  await drawStep()
+  await giveAvaibleMessage()
   $('#harvest_date_DT').datetimepicker({locale: 'it', format:"DD-MM-YY"})
   $('#harvest_date_DT').datetimepicker('date', new Date())
   $('#check_date_DT').datetimepicker({locale: 'it', format:"DD-MM-YY",autoclose:true})
@@ -763,6 +1004,16 @@ $(document).ready(async function () {
               }else{
                 window.location.replace("/mushElement/mushElementLanding?elementCode="+mushElement.element_code ); 
               }
+            },
+            error: function(jqXHR) {
+              const dumpError = jqXHR.responseJSON.dumpError;
+              if(dumpError){
+                $("#errorDump").html("Magazzino di scarico non configurato")
+                 $("#errorDumpWrp").show()
+              }else{
+                $("#errorDump").html("Eroore generico")
+                $("#errorDumpWrp").show()
+              }
             }
           });
         } else {
@@ -817,6 +1068,26 @@ $(document).ready(async function () {
       }
     });
    
+    /** Step */
+    $("#saveStep_Btn").click(function(e){
+      e.preventDefault();
+      let c=confirm("Stai inserendo uno step manualmente, vuoi continuare?")
+      console.log($("#stepManual_DD").val())
+      if($("#stepManual_DD").val()){
+        if(c==true){
+            $.ajax({
+              type: "POST",
+              url: "/mushElement/insertStep",
+              data:$("#stepIns_FRM").serialize(),
+              success: function (response) {
+                  window.location="/mushElement/mushElementLanding?elementCode="+mushElement.element_code
+                }
+              })
+          }
+        } else {
+            alert("Non hai selezionato lo step")
+          }
+    })
 
     /** Utility */
     $(document).on("click","#backListNote_Btn", function (e) {

@@ -19,7 +19,7 @@ const Storages=db.storage
 const MushElement=db.mushElement
 const Seed=db.seed
 const Op = db.Sequelize.Op;
-
+const dropDownFilteredStrain=require("../../module/dropDownFilterdStrain")
 /**
  * @name GET /spawn/
  * @function
@@ -28,8 +28,7 @@ const Op = db.Sequelize.Op;
  * @returns  Restituisce il file views/management/spawn.ejs renderizzato
  */
 router.get('/',async  (req, res) => {
-    //let redirectId=req.query.redirectId?req.query.redirectId:null
-        let strainDD=await dropDownGenerator("strain")
+        let strainDD= await dropDownFilteredStrain()
         let ratingStarValue=await db.dDOption.findAll({where:{ddMenu:"rankElement"},raw:true})
         
         //let containerDD=await dropDownGenerator("container","SPAWN")
@@ -321,9 +320,18 @@ router.post('/newSpawn', async(req,res) => {
                         storageId:result.storageId,
                         expected_maturation_date:moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                         createLot:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
-                        type:"SPAWN"
+                        type:"SPAWN",
+                        lastMove:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                     })
                     .then(async result=>{
+                         /** Create moviementation */
+                        await db.movimentation.create({relatedId:result.id,
+                                                        from:0,
+                                                        to:result.storageId,
+                                                        type:result.type,
+                                                        mushElement:result.element_code,
+                                                        movimentationDate: moment(result.createdAt).format("YYYY-MM-DD hh:mm:ss")})
+                                                           
                         await createEvent(result,"Mat. spawn","Maturazione elemento SPAWN","SPAWN",data.expected_maturation_date,4)
                     })
                     .catch(err=>{

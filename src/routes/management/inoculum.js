@@ -16,7 +16,7 @@ const {createEvent,updateEvent,deleteEvent}=require("../../module/calendarEvent"
 const { Op, literal, fn, col, where } = require("sequelize");
 const Inoculum = db.inoculum;
 const MushElement = db.mushElement;
-
+const dropDownFilteredStrain=require("../../module/dropDownFilterdStrain")
 Inoculum.associate(db)
 
 /**
@@ -26,30 +26,22 @@ Inoculum.associate(db)
  * @returns Render ejs template "management/inoculum"
  */
 router.get('/',async  (req, res) => {
-
-    let strainDD=await dropDownGenerator("strain")
+    let strainDD= await dropDownFilteredStrain()
     let containerDD=await dropDownGenerator("container","INOCULUM")
     let ratingStarValue=await db.dDOption.findAll({where:{ddMenu:"rankElement"},raw:true})
-
-    //console.log(containerDD)
     let storagesDD=await dropDownGenerator("storage")
     let substrateDD=await dropDownGenerator("substrate","INOCULUM","DESC",360)
     let sampleTypeDD=await dropDownGenerator("dropDown","sampleType")
     // Inoculi degli inoculi
     //let inoculums=await db.inoculum.findAll({include:{model:db.mushElement, where:{type:"INOCULUM"}}})
-    let inoculumDD=[]
+    //let inoculumDD=[]
     let supplierDD=await dropDownGenerator("supplier","inoculum")
-    //console.log(req.query)
-
     let redirectId=req.query.redirectId?req.query.redirectId:null
     if(req.query.incoulumCode){
         redirectId=await db.inoculum.findOne({where:{code_inoculum:req.query.incoulumCode},attributes:["id"]}, { raw: true })
         redirectId=redirectId.id
-        console.log(redirectId)
+        //console.log(redirectId)
     }
-
-    //console.log(JSON.parse(JSON.stringify(inoculums)))
-
     // inoculums.forEach(elem => {
     //     if (elem.mushElements.length>0){
     //         inoculumDD.push({val:elem.id,txt:elem.code_inoculum+" - "+ elem.inoculum_name})
@@ -223,9 +215,18 @@ router.post('/newInoculum', async(req,res) => {
                     purchased:data.purchased,
                     expected_maturation_date:data.expected_maturation_date?moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"):NULL,
                     createLot:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
-                    type:"INOCULUM"
+                    type:"INOCULUM",
+                    lastMove:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                 })
                 .then(async result=>{
+                    /** Create moviementation */
+                    await db.movimentation.create({relatedId:result.id,
+                                                    from:0,
+                                                    to:result.storageId,
+                                                    type:result.type,
+                                                    mushElement:result.element_code,
+                                                movimentationDate: moment(result.createdAt).format("YYYY-MM-DD hh:mm:ss")})
+                                    
                     await createEvent(result,"Maturazione","Maturazione elemento ","INOCULUM",data.expected_maturation_date,4)
                 })
                 .catch(err=>{

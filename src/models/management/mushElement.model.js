@@ -68,6 +68,9 @@ module.exports = (sequelize, Sequelize) => {
       rank:{
         type:Sequelize.INTEGER
       },
+      lastMove:{
+        type:Sequelize.DATE
+      },
       note:{
         type: Sequelize.STRING
       }

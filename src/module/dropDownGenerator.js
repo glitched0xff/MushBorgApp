@@ -97,6 +97,9 @@ module.exports=async (nameDD,filter=false,order=false,limitDate=360)=>{
         case "dropDown":
             queryResult=await db.dDOption.findAll({where:{ddMenu:filter}, order:order?order:[["val","ASC"]]})
             break;
+        case "step":
+            queryResult=await db.step.findAll({ order:[["sort_order","ASC"]]})
+            break;
         default:
             queryResult=null
             break;
@@ -150,6 +153,9 @@ module.exports=async (nameDD,filter=false,order=false,limitDate=360)=>{
                 break;
                 case "dropDown":
                     obj={val:el.val,txt:el.txt}
+                break;
+                case "step":
+                    obj={val:el.step_code,txt:el.step_code+"-"+el.name}
                 break;
                 }
             

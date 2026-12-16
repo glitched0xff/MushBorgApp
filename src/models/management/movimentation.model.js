@@ -22,6 +22,9 @@ module.exports = (sequelize, Sequelize) => {
           type:{
             type: Sequelize.STRING
           },
+          movimentationDate:{
+            type: Sequelize.DATE
+          }
     });
     Movimentation.associate = (models) => {
         // Movimentation.belongsTo(models.spawn,{foreignKey:'relatedId',targetKey: "id"});

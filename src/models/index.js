@@ -98,6 +98,9 @@ db.strain = require("./management/strain.model.js")(sequelize, Sequelize);
 
  db.sensorHomeAssistant = require("./sensorHomeAssistant.model.js")(sequelize, Sequelize);
 
+ /** Gestione degli step di avanzamento */
+db.step= require("./management/step.model.js")(sequelize, Sequelize); 
+db.mushElementStep=require("./management/mushElementStep.js")(sequelize, Sequelize);  
 
 db.orderDestination.associate(db)
 db.productionOrder.associate(db)
@@ -117,9 +120,8 @@ db.materialCategory.associate(db)
 db.rawMaterial.associate(db)
 db.pretreatment.associate(db)
 
-// db.associateActuator.associate(db)
-// db.associateSensor.associate(db)
-// db.associateAllarm.associate(db)
+db.step.associate(db)
+db.mushElementStep.associate(db)
 
 
 module.exports = db;

@@ -13,10 +13,12 @@ const dropDownGenerator= require("../../module/dropDownGenerator")
 const generatePdfReport= require("../../module/generatePdfReport")
 const bioEfficency=require ("../../module/BioEfficencyPropagation")
 const db = require("../../models");
-const { where,fn,col } = require('sequelize');
+const { where,fn,col,literal } = require('sequelize');
 const Propagation = db.propagation
 const Op = db.Sequelize.Op;
 const QRCode = require('qrcode')
+const stepFunc=require("../../module/stepModule")
+const dropDownFilteredStrain=require("../../module/dropDownFilterdStrain")
 moment.utc();
 
 /**
@@ -26,16 +28,15 @@ moment.utc();
  * @returns Render ejs template "management/propagation"
  */
 router.get('/',async  (req, res) => {
-    console.log(req.query)
     //let searchCode=req.query.code?req.query.code:false
     let redirectId=req.query.redirectId?req.query.redirectId:null
     
     if(req.query.propagationCode){
                 redirectId=await db.propagation.findOne({where:{code_propagation:req.query.propagationCode},attributes:["id"]}, { raw: true })
                 redirectId=redirectId.id
-               // console.log(redirectId)
             }
-    let strainDD=await dropDownGenerator("strain")
+    
+    let strainDD= await dropDownFilteredStrain()
     //let containerDD=await dropDownGenerator("container","CULTIVATION")
     let ratingStarValue=await db.dDOption.findAll({where:{ddMenu:"rankElement"},raw:true})
     
@@ -220,9 +221,19 @@ router.post('/newPropagation', async(req,res) => {
                     expected_maturation_date:moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                     expected_fructification_date:moment(data.expected_fructification_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                     createLot:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
+                    lastMove:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                     type:"CULTIVATION"
                 })
                 .then(async result=>{
+                    /** Create moviementation */
+                    await db.movimentation.create({relatedId:result.id,
+                                                    from:0,
+                                                    to:result.storageId,
+                                                    type:result.type,
+                                                    mushElement:result.element_code,
+                                                movimentationDate: moment(result.createdAt).format("YYYY-MM-DD hh:mm:ss")})
+                    /** Create step S01 */
+                    await stepFunc.saveStep(result.id,"S01",new Date(),{source:"system"})      
                     /** Create event */
                     await createEvent(result,"Mat. ","Maturazione elemento COLTIVAZIONE","CULTIVATION",data.expected_maturation_date,4)
                     await createEvent(result,"Frut. ","Fruttificazione elemento COLTIVAZIONE","CULTIVATION",data.expected_fructification_date,3)
@@ -335,7 +346,7 @@ router.delete('/deletePropagation',async  (req, res) => {
                 await db.seed.destroy({ where: { relatedId: propagationId } });
                 await db.mushElement.destroy({ where: { relatedId: propagationId,type:"CULTIVATION" } });
                 await Propagation.destroy({ where: { id: propagationId } });
-        
+                // await db.mushElementStep.destroy({})
                 res.status(200).json({data:"ok"})
     } else {
             res.status(522).json()
@@ -480,4 +491,23 @@ router.get('/efficency',async (req,res)=>{
 })
 
 
+/** Step test */
+router.get('/checkStep',async (req,res)=>{
+    let codeElement= req.query.codeElement
+    let step= req.query.step
+
+    let mushElement=await db.mushElement.findOne({where:{element_code:codeElement},attributes:["id"]})
+    let result=await stepFunc.checkStep(mushElement.id,step)
+    console.log(result)
+    res.status(200).json(result)
+})
+
+router.get('/checkPath',async (req,res)=>{
+    let codeElement= req.query.codeElement
+
+    let mushElement=await db.mushElement.findOne({where:{element_code:codeElement},attributes:["id"]})
+    let result=await stepFunc.checkPath(mushElement.id)
+    console.log(result)
+    res.status(200).json(result)
+})
 module.exports=router;

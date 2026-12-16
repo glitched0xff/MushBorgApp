@@ -3,13 +3,16 @@ const router = express.Router();
 const db = require("../models");
 const dropDownGenerator= require("../module/dropDownGenerator");
 const { where } = require('sequelize');
+const moment=require('moment');
+const { create } = require('qrcode');
 
 const Storage = db.storage;
 
 router.get('/',async  (req, res) => {
     let redirectId=req.query.redirectId?req.query.redirectId:null
     const stages=await dropDownGenerator("dropDown","stageMushElement")
-    res.render("storage",{redirectId:redirectId,stages:stages})
+    let pickReasonDD=await db.dDOption.findAll({where:{ddMenu:"pickReason"}})
+    res.render("storage",{redirectId:redirectId,stages:stages,pickReasonDD:pickReasonDD})
 });
 
 router.get('/getAll',async (req,res)=>{
@@ -20,8 +23,9 @@ router.get('/getAll',async (req,res)=>{
 router.get('/storageZoom',async  (req, res) => {
     let storageId=req.query.storageId?req.query.storageId:null
     if(storageId!=null){
-        const storageData=await Storage.findOne({where:{id:storageId}})
-        res.render("storageZoom",{storageData:storageData})
+        const storageData=await Storage.findOne({where:{id:storageId},order:[["lastMove","ASC"]]})
+        let pickReasonDD=await db.dDOption.findAll({where:{ddMenu:"pickReason"}})
+        res.render("storageZoom",{storageData:storageData,pickReasonDD:pickReasonDD})
     }
     else{
         res.redirect('/storage');
@@ -29,11 +33,12 @@ router.get('/storageZoom',async  (req, res) => {
 });
 
 router.post('/newStorage',async (req,res)=>{
-    //console.log(req.body)
+    console.log(req.body)
     await db.storage.create({
         name_storage:req.body.name_storage,
         code_storage:req.body.code_storage,
         area_HomeAssistant:req.body.area_HomeAssistant,
+        isDump:req.body.isDump,
         note:req.body.note,
         rawmaterial:req.body.rawmaterial?req.body.rawmaterial:0,
         inoculum:req.body.inoculum?req.body.inoculum:0,
@@ -63,9 +68,78 @@ router.get('/getOneStorage',async (req,res)=>{
     let storageId=req.query.storageId?req.query.storageId:null
     console.log(storageId)
     const storage=await Storage.findOne({where:{id:storageId}})
-    const elements=await db.mushElement.findAll({where:{storageId:storageId,active:1}})
+    const elements=await db.mushElement.findAll({where:{storageId:storageId},order:[["lastMove","DESC"]]})
     // INSERIRE ULTIMA MOVIMENTAZIONE
     res.status(200).json({storage:storage,elements:elements})
+})
+
+// Inserisce last move per allineare i record alla versione del 01-12
+router.get('/inserisciLastMove',async (req,res)=>{
+    const mushElements=await db.mushElement.findAll({where:{active:1},order:[["createdAt","DESC"]]})
+    for (let index = 0; index < mushElements.length; index++) {
+        const el = mushElements[index];
+        let movimentation= await db.movimentation.findAll({where:{relatedId:el.id},order:[["id","ASC"]]})
+        let dataMagazzino= el.createdAt
+        if(movimentation.length>0){
+            const lastItem = movimentation.pop();
+            dataMagazzino=lastItem.createdAt
+        }
+        if(el.id==1282){
+        console.log(dataMagazzino,el.id)
+
+        }
+
+        let updateElement=await db.mushElement.update({lastMove:dataMagazzino},{where:{id:el.id}})
+        console.log(updateElement)
+    }
+    res.status(200).json({messgae:"completato"})
+})
+
+// Sposta tutti gli elementi nel magazino di scarico
+router.get('/spostaInactiveDiscarica',async (req,res)=>{
+    try {
+        const mushElements=await db.mushElement.findAll({where:{active:0},order:[["createdAt","DESC"]]})
+    let dumpStorage=await db.storage.findOne({where:{isDump:1}, attributes:["id"]})
+    for (let index = 0; index < mushElements.length; index++) {
+         const el = mushElements[index];
+        // if(el.element_code=="CPOS25M20IS1S310"){ // <-- Debuggare e rimuovere il limite
+        if (el.storageId!=dumpStorage.id){
+            await db.mushElement.update({lastMove:moment(el.pick_date).format("YYYY-MM-DD hh:mm:ss"),
+                                        storageId:dumpStorage.id},{where:{id:el.id}})
+            // Salvo la movimentazione
+            let mushElementCode=el.element_code
+            let to=dumpStorage.id
+            let from=el.storageId
+            let movType=el.type
+            let movIdElement=el.id
+            let nMov=await db.movimentation.count({where:{relatedId:movIdElement}})
+            //console.log(nMov)
+            // Se l'elemento non ha movimentazioni precedenti
+            if (nMov==0){
+                let newMove=await db.movimentation.create({relatedId:movIdElement,
+                                            to:el.storageId,
+                                            type:movType,
+                                            mushElement:el.element_code,
+                                movimentationDate: moment(el.createdAt).format("YYYY-MM-DD hh:mm:ss")})
+            }
+            let newMove=await db.movimentation.create({relatedId:movIdElement,
+                                from:from,
+                                to:to,
+                                type:movType,
+                                mushElement:mushElementCode,
+                                movimentationDate: moment(el.pick_date).format("YYYY-MM-DD hh:mm:ss")
+        })
+            
+        //}
+    }
+    }
+    res.status(200).json({messgae:"completato"})
+    } catch (error) {
+        console.log(error)
+    res.status(433).json({messgae:error})
+        
+    }
+    
 })
 
 router.get('/getRawMaterial',async (req,res)=>{

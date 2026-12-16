@@ -108,6 +108,12 @@
                       fieldName:"indoor",
                       label:"Magazzino indoor",
                     },
+                    {
+                      type:"checkbox",
+                      classBox:"col-md-2 col-sm-6",
+                      fieldName:"isDump",
+                      label:"Magazzino dump",
+                    },
                     { type:"endRow"},
                     {type:"startRow"},
                       {
@@ -212,9 +218,10 @@
                 <table class="table table-sm">
                   <thead style="position: sticky;top: 0;background-color: #f4f4f4; z-index: 1;">
                     <tr>
+                      <th style="width: 25px;"></th>
                       <th>Elementi in magazzino</th>
                       <th>Stage</th>
-                      <th>Data modifica</th>
+                      <th>Data movimentazione</th>
                     </tr>
                   </thead>
                   <tbody id="elementList_Tblb">
@@ -239,8 +246,86 @@
     </section>
   </div>
 </div>
-
-
+<!-- Modal pick-->
+<div class="modal fade" id="pick_Mdl" tabindex="-1" aria-labelledby="pick_MdlLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="pick_MdlLabel">Pick elemento</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="pick_Frm">
+          <input type="hidden" name="idMushElement" value="" id="idMushElement">
+          <div class="row w-100">
+                    <div class="col-6">
+                      <dl>
+                        <dt>Data prelievo*</dt>
+                        <dd id="pick_date_Edit" class="elementText">
+                          <div class="col" id="pickDate_Fld" >
+                            <div class="form-group">
+                              <div class="input-group date" id="pickDate_DT" data-target-input="nearest">
+                                <input type="text" class="form-control datetimepicker-input form-control-sm form-control-minimal" data-target="#pickDate_DT " 
+                                        name="pickDate" id="pickDate" value="" required>
+                                <div class="input-group-append" data-target="#pickDate_DT " data-toggle="datetimepicker">
+                                  <div class="input-group-text  form-control-sm form-control-minimal"><i class="fa fa-calendar"></i></div>
+                                </div>
+                              </div>
+                            </div>
+                          </dd>
+                      </dl>
+                    </div>
+                    <div class="col-6">
+                      <dl>
+                        <dt>Motivo prelievo*</dt>
+                        <dd id="pick_reason_Edit" class="elementText"> 
+                          <div class="form-group">
+                            <select  class="form-control form-control-sm form-control-minimal" id="ppickReason" name="pickReason" required>
+                              <option value="">--</option>
+                            <% for (let i = 0; i < pickReasonDD.length; i++) {%>
+                              <option value="<%=pickReasonDD[i].val %>"><%= pickReasonDD[i].txt%></option>
+                            <%} %>
+                            </select>
+                        </dd>
+                      </dl>
+                    </div>
+                  </div>
+                  <div class="row w-100">
+                    <div class="col">
+                      <div class="form-group">
+                      <label for="">Note prelievo</label>
+                      <textarea class="form-control" name="pickNote" id="pickNote" rows="3"></textarea>
+                    </div>
+                    </div>
+                    
+                </div>
+                <div class="row w-100">
+                  <div class="col">
+                    <div class="form-check form-check-inline text-danger">
+                    <label class="form-check-label">
+                      <input class="form-check-input" type="checkbox" name="deleteElem" id="deleteElem" value="1"> Vuoi eliminare definitivamente l'elemento?
+                    </label>
+                  </div>
+                  </div>
+                </div>
+                <div class="row w-100 mt-2">
+                  <div class="alert alert-danger w-100" role="alert">
+                    Dopo il prelievo l'elemento non sarà più modificabile.
+                  </div>
+                  <button type="button" class="btn btn-primary btn-xs" id="pickDelete_Btn">Salva prelievo</button>
+                </div>
+                <div class="row w-100 mt-2 " id="errorDumpWrp" role="alert" style="display: none;">
+                  <div class="alert alert-warning w-100 text-center text-sm " role="alert" id="errorDump">
+                    
+                  </div>
+                </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
 <%- include ('footer') %>
   <%- include ('jsLoad') %>
@@ -318,6 +403,8 @@
               case "indoor":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
                 break;
+              case "isDump":
+                  $("#"+key+"_Show").html((value===1)?"Sì":"No")
               case "rawmaterial":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
                 break;
@@ -345,7 +432,7 @@
               mushElements.forEach(el=>{
               let dateClass
               if(moment().diff(moment(el.updatedAt), 'months')>2){
-                dateClass="bg-danger text-white"
+                dateClass=" background-color:#F8D7DB"
               }
               let stage="-"
               if (el.stage){            
@@ -353,7 +440,12 @@
                 stage = elementoTrovato ? elementoTrovato.txt : "-";
               }
               html+=`
-                <tr class="${dateClass}">
+                <tr style="${dateClass}">
+                      <td>
+                        <button type="button" name="" id="delete${el.id}" class="btn btn-danger btn-xs deleteMushElement_Btn" style="width: 25px" idmushelement="${el.id}" mushelementname="${el.element_code}">
+                               <i class="fas fa-arrow-up fa-sm"></i>
+                              </button>
+                      </td>
                       <td scope="row">
                         <a href="/mushElement/singleMushElement?elementCode=${el.element_code}" target="_blank" class="${dateClass}">${el.element_code}</a>
                       </td>
@@ -361,7 +453,7 @@
                         ${stage}
                       </td>
                       <td>
-                        ${moment(el.updatedAt).format("DD-MM-YYYY HH:mm")}
+                        ${moment(el.lastMove).format("DD-MM-YYYY HH:mm")}
                       </td>
                     </tr>
               `
@@ -382,6 +474,8 @@
   
 
     $(document).ready(async function () {
+      $('#pickDate_DT').datetimepicker({locale: 'it', format:"DD-MM-YY"})
+      $('#pickDate_DT').datetimepicker('date', new Date())
       if (redirectId!=null){
         drawShowStorage(redirectId)
       } else {
@@ -456,6 +550,51 @@
           }
         });}
       });
+
+      
+      // Pick elemento
+      $(document).on("click",".deleteMushElement_Btn", async function(e){
+       e.preventDefault();
+       let id=$(this).attr("idMushElement")
+       let name=$(this).attr("mushElementName")
+        $("#idMushElement").val(id)
+      // let spawnId=$(this).attr("spawnId")
+       let c=confirm(`Stai eseguendo il picking del lotto di coltivazione ${name}, vuoi continuare? `)
+      if (c==true){
+        $("#pick_Mdl").modal('show')
+      }
+    })
+    
+      $("#pickDelete_Btn").click(function (e) { 
+      e.preventDefault();
+      
+      if (checkForm("pick_Frm")){
+        if (confirm("Vuoi continuare?")){
+          $.ajax({
+            type: "PUT",
+            url: "/mushElement/pickElement",
+            data: $("#pick_Frm").serialize(),
+            success: function (response) {
+              window.location.reload();
+            },
+            error: function(jqXHR) {
+              const dumpError = jqXHR.responseJSON.dumpError;
+              if(dumpError){
+                $("#errorDump").html("Magazzino di scarico non configurato")
+                 $("#errorDumpWrp").show()
+              }else{
+                $("#errorDump").html("Eroore generico")
+                $("#errorDumpWrp").show()
+              }
+            }
+          });
+        } else {
+          $('#pick_Mdl').modal('hide')
+        }
+      }else{
+        alert("Compila i dati obbligatori")
+      }
+    });
 
       // Back to main
     $("#backToMain_Btn").click(function (e) { 
