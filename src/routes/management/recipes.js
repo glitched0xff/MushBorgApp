@@ -105,13 +105,15 @@ router.put('/updateRecipe', async(req,res) => {
 
 router.get('/getOneRecipes',async  (req, res) => {
     let recipesId=req.query.id?req.query.id:false
+    console.log(recipesId)
     if (recipesId!=false){
         
         
-        let recipe=await Recipe.findOne({where:{id:recipesId},
+        let recipe=await db.recipe.findOne({where:{id:recipesId},
             include: [{model: RecipeElement,include:[{model:db.materialCategory,attributes:["hum_factor","category_name"]}]},
         {model:Substrate}]})
-        let pretreatment=await db.pretreatment.findOne({where:{id:recipe.pretreatmentId}})
+        console.log(recipe)
+        let pretreatment=await db.pretreatment.findOne({where:{id:recipe.pretreatmentId}}).catch(err=>{console.log(err)})
         recipe=JSON.parse(JSON.stringify(recipe))
         if(pretreatment){
             pretreatment=JSON.parse(JSON.stringify(pretreatment))

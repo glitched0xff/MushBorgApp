@@ -60,8 +60,8 @@ router.get('/massivePrintCSVLotti',async (req,res)=>{
       for (let i = 0; i < lottiCodes.length; i++) {
         const lot = lottiCodes[i];
         let lottiInfo
-        console.log(lottiCodes.substring(0,1))
-        switch (lottiCodes.substring(0,1)) {
+        console.log(lottiCodes.slice(0, 1))
+        switch (lottiCodes.slice(0, 1)) {
           case "I":
             lottiInfo=await db.inoculum.findOne({where:{code_inoculum:lot},attributes:["id"]})
             break;
