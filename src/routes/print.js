@@ -12,9 +12,16 @@ router.get('/',async  (req, res) => {
   res.render("print")
 });
 
+/**
+ * Route stampa massiva
+ */
 router.get('/massivePrint',async (req,res)=>{
   res.render("print_massivePrint")
 })
+/**
+ * Route generazione CSV stampa massiva per singoli elementi
+* @param {string} [req.query.elementCodes] - Elenco codici elementi (es. SLED26N01GM0MB03,SLED26N01GM0MB04..).
+ */
 router.get('/massivePrintCSV',async (req,res)=>{
   console.log(req.query)
   let elementCodes=req.query.elementCode?req.query.elementCode.split(","):false
@@ -29,6 +36,57 @@ router.get('/massivePrintCSV',async (req,res)=>{
                   qrCode:"/m/"+elem.element_code
                   //qrCode:"/mushElement/mushElementLanding?elementCode="+elem.element_code
               })
+      }
+    console.log(csvObj)
+    const csv = await converter.json2csv(csvObj,{prependHeader:false});
+    res.set('Content-Type', 'application/octet-stream');
+    let filename=moment().format("DDMMAA").toString()+"-massiveCsv.csv"
+    res.attachment(filename);
+    res.status(200).send(csv);
+  } else {
+    console.log("Dati mancanti")
+    res.status(422)
+  }
+})
+/**
+ * Route generazione CSV stampa massiva per lotti
+* @param {string} [req.query.lottiCodes] - Elenco codici elementi (es. SLED26N01GM0MBXX,LED26N01GM0MBXX..).
+ */
+router.get('/massivePrintCSVLotti',async (req,res)=>{
+  console.log(req.query)
+  let lottiCodes=req.query.lottiCode?req.query.lottiCode.split(","):false
+  if(lottiCodes!=false){
+    let csvObj=[]
+      for (let i = 0; i < lottiCodes.length; i++) {
+        const lot = lottiCodes[i];
+        let lottiInfo
+        console.log(lottiCodes.substring(0,1))
+        switch (lottiCodes.substring(0,1)) {
+          case "I":
+            lottiInfo=await db.inoculum.findOne({where:{code_inoculum:lot},attributes:["id"]})
+            break;
+          case "S":
+            lottiInfo=await db.spawn.findOne({where:{code_spawn:lot},attributes:["id"]})
+            break;
+          case "C":
+            lottiInfo=await db.propagation.findOne({where:{code_propagation:lot},attributes:["id"]})
+            break;
+        }
+        if (lottiInfo){
+            let elementLotto=await db.mushElement.findAll({where:{relatedId:lottiInfo.id}})
+            for (let y = 0; y < elementLotto.length; y++) {
+                const el = elementLotto[y];
+                console.log(el)
+                let elem= await db.mushElement.findOne({where:{element_code: el.element_code},attributes:["element_code","load_date","active"]})
+                if (elem.active==1){
+                csvObj.push({
+                            element_code:elem.element_code,
+                            createAt:moment(elem.load_date).format("DD-MM-YY"),
+                            qrCode:"/m/"+elem.element_code
+                            //qrCode:"/mushElement/mushElementLanding?elementCode="+elem.element_code
+                        })
+                      }
+            }}
       }
     console.log(csvObj)
     const csv = await converter.json2csv(csvObj,{prependHeader:false});

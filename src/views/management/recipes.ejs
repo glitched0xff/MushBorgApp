@@ -42,7 +42,7 @@
             </div>
           </div>
           <!-- Show/mod recipes Card -->
-          <dvi class="card w-100" id="showRecipes_Crd" style="display: none;">
+          <div class="card w-100" id="showRecipes_Crd" style="display: none;">
             <form id="recipes_Form" class="p-3">
               <%- include('../include/ejsForm',
                   { classTxt: "recipeText",
@@ -58,7 +58,6 @@
                       classBox:"col-md-2 col-sm-6",
                       fieldName:"cod_recipe",
                       label:"Codice ricetta",
-                      required:true, 
                     },
                     {
                       type:"text",
@@ -177,6 +176,7 @@
             
           </div>
       </div>
+    </div>
 </section>
 </div>
 
@@ -189,6 +189,8 @@
  materialCategory=JSON.parse(materialCategory)
 let tableRecipes
 let idRecipe
+let redirectId= <%- JSON.stringify( redirectId) %>
+
 // Draw Category Drop down
 function drawCategoryDD(){
   let html=""
@@ -197,6 +199,73 @@ function drawCategoryDD(){
   });
    $('#categoryDD_Fld').html(html)
   
+}
+// Draw show recipes
+async function drawShowRecipe(id){
+  await $.ajax({
+        type: "GET",
+        url: "/recipes/getOneRecipes?id="+id,
+        success: async function (response) {
+          console.log(response)
+          let data=response.recipe
+          drawTableElements(id)
+          if (response.recipe.substrates.length>0){
+              $("#saveRecipe_Btn").hide()
+              await drawTableSubstrate(response.recipe.substrates)
+              $("#rowSubstrate").show()
+              $("#addElement_Btn").prop("disabled","true")
+              $(".delElement_Btn").prop("disabled","true")
+            } else {
+              $("#rowSubstrate").hide()
+              $("#addElement_Btn").removeAttr("disabled")
+              $(".delElement_Btn").removeAttr("disabled")
+
+            }
+            for (const [key, value] of Object.entries(data)) {
+              if($("#"+key+"_Fld").attr("tp")=="textField"){
+                $("#"+key+"_Fld").val(value)
+              }
+              if($("#"+key+"_Fld").attr("tp")=="selectField"){
+                $("#"+key+"_Fld").val(value).change();
+              }
+              switch (key) {
+                case "destination":
+                  $("#"+key+"_Show").html(value=="INOCULUM"?"Inoculo":value=="SPAWN"?"Spawn":value=="CULTIVATION"?"Coltivazione":"-")
+                  break;
+                case "pretreatmentId":
+                  $("#"+key+"_Show").html(data.pretreatmentTxt)
+                  break;
+                case "forPurchased":
+                    $("#forPurchased_Show").html(data.forPurchased? "Sì" : "No")
+                    $("#forPurchased_Fld").attr("checked",data.forPurchased? true : false)
+                  break;
+                  case "drain":
+                    $("#drain_Show").html(data.drain? "Sì" : "No")
+                    $("#drain_Fld").attr("checked",data.drain? true : false)
+                  break;
+                default:
+                  $("#"+key+"_Show").html(value?value:"-")
+                  break;
+                }
+            }
+          // $("#recipe_name_Show").html(data.recipe_name)
+          // $("#cod_recipe_Show").html(data.cod_recipe )
+          // $("#note_Show").html(data.note)
+          // $("#recipe_name_Fld").val(data.recipe_name)
+          // $("#cod_recipe_Fld").val(data.cod_recipe)
+          // $("#note_Fld").val(data.note)
+          // $("#id_Fld").val(data.id)
+          $("#showRecipes_Crd").show()
+          $("#newRecipes_Crd").hide()
+          $("#tableRecipes_Crd").hide()
+          $("#newRecipes_Btn").hide()
+          $("#backToMain_Btn").show()
+          $(".recipeForm").hide()
+          $(".recipeText").show()
+            return
+        }
+      });   
+    
 }
 //Draw table elements
 function drawTableElements(id){
@@ -274,11 +343,13 @@ async function  drawTable (){
                 }
                 html+=`<tr>
                            <td>
-                            <button type="button" name="" id="showBtn${el.id}" 
-                            class="btn btn-primary btn-xs showRecipes" style="width:25px"
-                            idRecipes="${el.id}" recipesName="${el.cod_recipe}">
+                            <a href="/recipes?redirectId=82">
+                            <button type="button" name=""  
+                            class="btn btn-primary btn-xs " style="width:25px">
                               <i class="fa fa-eye fa-sm" aria-hidden="true"></i>
-                          </button>`
+                          </button>
+                        </a>`
+                          
                 
                 html+=`
                           <button type="button" name="" id="delete${el.id}" 
@@ -303,35 +374,43 @@ async function  drawTable (){
 
 $(document).ready(async function () {
   // init
-    
+    if (redirectId!=null){
+        drawShowRecipe(redirectId)
+      } else {
     tableRecipes=$('#recipes_Tbl').DataTable({responsive: true,pageLength: 50});
-    await drawTable()
-    
-    // Card
+        await drawTable()  
+      }
+
     // New rawMAterial
   $("#newRecipes_Btn").click(async function (e) { 
     e.preventDefault();
-    $("#recipes_Form").trigger("reset")
-    
+    $("#recipes_Form").trigger("reset")  
     $("#newRecipes_Btn").hide()
     $("#backToMain_Btn").show()
-      $("#tableRecipes_Crd").hide()
-      $("#showRecipes_Crd").show()
-      $("#element_Row").hide()
-      $("#saveRecipe_Btn").show()
-       $('#cod_recipe_Fld').closest('.col-md-2.col-sm-6').hide();
+    $("#tableRecipes_Crd").hide()
+    $("#showRecipes_Crd").show()
+    $("#element_Row").hide()
+    $("#saveRecipe_Btn").show()
+      $('#cod_recipe_Fld').closest('.col-md-2.col-sm-6').hide();
   });
   // --> New recipes
   $("#saveRecipe_Btn").click(function (e) { 
     e.preventDefault();
     $("#cod_recipe_Fld").removeAttr("disabled")
-    $.ajax({
+    console.log(checkForm("recipes_Form"))
+    if (checkForm("recipes_Form")){
+          if (confirm("Stai inserendo una nuova ricetta, continuare con l'operazione?")){
+        $.ajax({
         type: "POST",
         url: "/recipes/newRecipe",
         data: $("#recipes_Form").serialize(),   
         success: async function (response) {
-          $("#recipe_name_Show").html(response.data.recipe_name)
+          console.log(response)
+          window.location="/recipes?redirectId="+response.data.id
+          /**  $("#recipe_name_Show").html(response.data.recipe_name)
           $("#cod_recipe_Show").html(response.data.cod_recipe )
+          $("#sub_code_Show").html(response.data.sub_code )
+          $("#pretreatmentId_Show").html(response.data.pretreatmentId )
           $("#note_Show").html(response.data.note)
           idRecipe=response.data.id
           $("#cod_recipe_Fld").prop("disabled","true")
@@ -340,93 +419,28 @@ $(document).ready(async function () {
           $(".recipeText").show()
           $("#saveRecipe_Btn").hide()
           $("#element_Row").show()
-          $("#element_Tblb").empty()
+          $("#element_Tblb").empty()  */
         }
       });
    
+      }
+      }else{
+      alert("Compila i dati obbligatori")
+    }
     });
+
   // Back to main
   $("#backToMain_Btn").click(async function (e) { 
     e.preventDefault();
     window.location="/recipes"
-    // await drawTable()
-    // $("#newRecipes_Btn").show()
-    // $("#backToMain_Btn").hide()
-    // $("#newRecipes_Crd").hide()
-    // $("#showRecipes_Crd").hide()
-    // $("#tableRecipes_Crd").show()
   });  
   // Show/mod Raw material
   $(document).on("click",".showRecipes", async function(e){
       $("#saveRecipe_Btn").hide()
-
       let id=$(this).attr("idRecipes")
       idRecipe=id
       let recipesName=$(this).attr("recipesName")
-      await $.ajax({
-        type: "GET",
-        url: "/recipes/getOneRecipes?id="+id,
-        success: async function (response) {
-          console.log(response)
-          let data=response.recipe
-          drawTableElements(id)
-          if (response.recipe.substrates.length>0){
-              $("#saveRecipe_Btn").hide()
-              await drawTableSubstrate(response.recipe.substrates)
-              $("#rowSubstrate").show()
-              $("#addElement_Btn").prop("disabled","true")
-              $(".delElement_Btn").prop("disabled","true")
-            } else {
-              $("#rowSubstrate").hide()
-              $("#addElement_Btn").removeAttr("disabled")
-              $(".delElement_Btn").removeAttr("disabled")
-
-            }
-            for (const [key, value] of Object.entries(data)) {
-              if($("#"+key+"_Fld").attr("tp")=="textField"){
-                $("#"+key+"_Fld").val(value)
-              }
-              if($("#"+key+"_Fld").attr("tp")=="selectField"){
-                $("#"+key+"_Fld").val(value).change();
-              }
-              switch (key) {
-                case "destination":
-                  $("#"+key+"_Show").html(value=="INOCULUM"?"Inoculo":value=="SPAWN"?"Spawn":value=="CULTIVATION"?"Coltivazione":"-")
-                  break;
-                case "pretreatmentId":
-                  $("#"+key+"_Show").html(data.pretreatmentTxt)
-                  break;
-                case "forPurchased":
-                    $("#forPurchased_Show").html(data.forPurchased? "Sì" : "No")
-                    $("#forPurchased_Fld").attr("checked",data.forPurchased? true : false)
-                  break;
-                  case "drain":
-                    $("#drain_Show").html(data.drain? "Sì" : "No")
-                    $("#drain_Fld").attr("checked",data.drain? true : false)
-                  break;
-                default:
-                  $("#"+key+"_Show").html(value?value:"-")
-                  break;
-                }
-            }
-          // $("#recipe_name_Show").html(data.recipe_name)
-          // $("#cod_recipe_Show").html(data.cod_recipe )
-          // $("#note_Show").html(data.note)
-          // $("#recipe_name_Fld").val(data.recipe_name)
-          // $("#cod_recipe_Fld").val(data.cod_recipe)
-          // $("#note_Fld").val(data.note)
-          // $("#id_Fld").val(data.id)
-          $("#showRecipes_Crd").show()
-          $("#newRecipes_Crd").hide()
-          $("#tableRecipes_Crd").hide()
-          $("#newRecipes_Btn").hide()
-          $("#backToMain_Btn").show()
-          $(".recipeForm").hide()
-          $(".recipeText").show()
-
-        }
-      });   
-    })
+      })
   $("#modBtn").click(function (e) { 
       e.preventDefault();
       $(".recipeForm").show()

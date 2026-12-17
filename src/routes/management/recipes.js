@@ -20,10 +20,14 @@ Recipe.associate(db)
 Substrate.associate(db)
 
 router.get('/',async  (req, res) => {
+    let redirectId=req.query.redirectId?req.query.redirectId:null
     let destinationDD=await dropDownGenerator("destination")
     let materialCategory=await MaterialCategory.findAll({order:['category_name'],raw:true})
     let pretreatmentDD=await dropDownGenerator("pretreatment")
-   res.render("management/recipes",{materialCategory:materialCategory,destinationDD,pretreatmentDD:pretreatmentDD})
+   res.render("management/recipes",{materialCategory:materialCategory,
+                                    destinationDD,
+                                    pretreatmentDD:pretreatmentDD,
+                                    redirectId:redirectId})
   });
 
 router.get('/getAll',async  (req, res) => {
@@ -37,7 +41,7 @@ let recipes=await Recipe.findAll({
 });
 
 router.post('/newRecipe', async(req,res) => {
-   // console.log(req.body)
+   console.log(req.body)
     let recipe_name = req.body.recipe_name?req.body.recipe_name:false
     let data=req.body
     if (recipe_name!=false){
@@ -63,7 +67,8 @@ router.post('/newRecipe', async(req,res) => {
             res.status(200).json({data:result})
         })
         .catch(err =>{
-            res.status(522).json({message:err.errors[0].message}) 
+            console.log(err)
+            res.status(522).json({message:err}) 
         })
                 
     } else {
