@@ -200,4 +200,66 @@ router.get('/pickElementList',async (req,res)=>{
                                     moment})
 })
 
+/** Step stat */
+router.get('/stastStep',async (req,res)=>{
+
+})
+
+/** Step stat */
+router.get('/statStepLotto',async (req,res)=>{
+  let inoculi= await db.inoculum.findAll({attributes:["id","code_inoculum","createLot"],order:[["createLot","DESC"]],raw:true})
+  let spawn= await db.spawn.findAll({attributes:["id","code_spawn","createLot"],order:[["createLot","DESC"]],raw:true})
+  let propagation= await db.propagation.findAll({attributes:["id","code_propagation","createLot"],order:[["createLot","DESC"]],raw:true})
+  const allLotti = [
+    ...propagation.map((item) => ({ ...item, type: 'cultivation' })),
+    ...spawn.map((item) => ({ ...item, type: 'spawn' })),
+    ...inoculi.map((item) => ({ ...item, type: 'inoculum' })),
+  ]
+  res.render("stat_StepLotto",{allLotti:allLotti})
+})
+
+router.get('/statStepLotto_result',async (req,res)=>{
+  let {id,type}=req.query
+  let elements
+  elements= await db.mushElement.findAll({where:{relatedId:id,type:type},attributes:["id","element_code","active"],raw:true})
+  let stepList= await db.step.findAll()
+  stepList.push({
+                  id: 99  ,
+                  step_code: "S99",
+                  name: "Now",
+                  phase: "now",
+                  sort_order: 1000,
+                  is_required: true,
+                  is_active: true,
+                  color: "#02a871",
+                  borderColor: "#020718"
+              })
+  let data=[]
+  let steps
+  for (let i = 0; i < elements.length; i++) {
+    const el = elements[i];
+    steps= await db.mushElementStep.findAll({where:{element_id:el.id},raw:true})
+    if (el.active==1){
+      const lastStep = steps && steps.length ? steps[steps.length - 1] : null;
+      
+      const dayToNow = lastStep?.recorded_at
+        ? moment().diff(moment(lastStep.recorded_at), 'days')
+        : null;
+        console.log(dayToNow)
+        steps.push({
+          id: 2348,
+          element_id: 1515,
+          step_id: 99,
+          recorded_at: new Date(),
+          source: 'system',
+          daypassed: dayToNow,
+          notes: null,
+          created_at: new Date()
+        })
+    }
+    data.push({mushElement:el.element_code,steps:steps})
+  }
+  res.status(200).json({data:data,stepList:stepList})
+})
+
 module.exports=router;

@@ -1011,7 +1011,7 @@ router.get('/rebuildStep',async (req,res)=>{
     }
     //step= await stepFunc.giveElementStep(id)
     //res.status(200).json({elementData:elementData,step:step})
-    res.status(200).json({message:"bho"})
+    res.status(200).json({message:"completato"})
 })
 /** Elimina gli step di un id elemento */
 router.get('/clearPath',async (req,res)=>{

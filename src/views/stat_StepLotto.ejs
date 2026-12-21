@@ -1,0 +1,404 @@
+ <%- include ('header') %>
+<%- include ('navbar') %>
+<%- include ('sidebar') %>
+
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <div class="content-header">
+      <div class="storage-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">
+              Statistiche
+            </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Main content -->
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+                <div class="card col-12">
+                  <div class="card-header">
+                    <h3 class="card-title">Contronta gli elementi di un lotto</h3>
+                  </div>
+                 <div class="card-body">
+                  <div class="row">
+                    <div class="col">
+                      <div class="form-group">
+                        <label for=""></label>
+                        <select class="form-control" name="lotto-select" id="lotto-select">
+                          <option></option>
+                          <% allLotti.forEach (elem => {%>
+                            <% if (elem.type=="inoculum"){%>
+                              <option value="<%= elem.id%>|<%= elem.type%>"><%= elem.code_inoculum %></option>
+                            <% } %>
+                            <% if (elem.type=="spawn"){%>
+                              <option value="<%= elem.id%>|<%= elem.type%>"><%= elem.code_spawn %></option>
+                            <% } %>
+                            <% if (elem.type=="cultivation"){%>
+                              <option value="<%= elem.id%>|<%= elem.type%>"><%= elem.code_propagation %></option>
+                            <% } %>
+                            
+                          <% }) %>
+                          
+                        </select>
+                        <a name="selectLotto_BTN" id="selectLotto_BTN" class="btn btn-primary btn-sm my-2" href="#" role="button"><i class="fas fa-search"></i> Seleziona</a>
+                      </div>
+                    </div>
+                  </div>
+                 </div>
+                </div>
+
+                <div class="card col-12">
+                  <div class="card-header">
+                    Header
+                  </div>
+                  <div class="card-body">
+                    <style>
+                    #lotChartWrapper {
+                      position: relative;
+                      width: 100%;
+                      min-height: 320px;
+                    }
+                  </style>
+                  <div id="lotChartWrapper">
+                      <canvas id="lotStepsChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <%- include ('footer') %>
+  <%- include ('jsLoad') %>
+  <script>
+     let allLotti = '<%- JSON.stringify(allLotti) %>'
+ allLotti=JSON.parse(allLotti)
+
+ document.addEventListener('DOMContentLoaded', function () {
+    new TomSelect('#lotto-select', {
+      allowEmptyOption: true,
+      create: false,
+      sortField: {
+        field: 'text',
+        direction: 'asc'
+      },
+      placeholder: 'Cerca o seleziona un lotto...'
+    });
+  });
+
+  let lotStepsChart = null;
+
+  function buildStepMetaFromApi(stepsList = []) {
+  return stepsList.reduce((acc, s) => {
+    acc[s.id] = {
+      label: `${s.step_code} - ${s.name}`,
+      color: s.color || '#E2E8F0',
+      borderColor: s.borderColor || '#94A3B8',
+      sortOrder: Number(s.sort_order) || s.id,
+    };
+    return acc;
+  }, {});
+}
+
+// Salva anche l'array originale (o elementIds) per avere l'ID reale di ogni mushElement
+let rawElementsData = [];
+
+function attachYAxisClickHandler(chart, onElementClick) {
+  const canvas = chart.canvas;
+
+  canvas.onclick = (event) => {
+    const yScale = chart.scales.y;
+    if (!yScale) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    // Controlla se il click è dentro l'area delle etichette dell'asse Y
+    if (x < yScale.left || x > yScale.right) return;
+
+    const ticks = yScale.ticks || [];
+    for (let i = 0; i < ticks.length; i++) {
+      const tickCenterY = yScale.getPixelForTick(i);
+      const nextY = ticks[i + 1] ? yScale.getPixelForTick(i + 1) : yScale.bottom;
+      const prevY = ticks[i - 1] ? yScale.getPixelForTick(i - 1) : yScale.top;
+
+      const topBound = i === 0 ? yScale.top : (prevY + tickCenterY) / 2;
+      const bottomBound = i === ticks.length - 1 ? yScale.bottom : (tickCenterY + nextY) / 2;
+
+      if (y >= topBound && y <= bottomBound) {
+        const label = chart.data.labels[i];
+        const elementInfo = rawElementsData[i] || null;
+        const elementId = elementInfo?.steps?.[0]?.element_id ?? null;
+
+        onElementClick({ index: i, label, elementId, raw: elementInfo });
+        break;
+      }
+    }
+  };
+
+  // Cursore a "manina" quando il mouse passa sopra le etichette Y
+  canvas.onmousemove = (event) => {
+    const yScale = chart.scales.y;
+    if (!yScale) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    const overYLabels = x >= yScale.left && x <= yScale.right && y >= yScale.top && y <= yScale.bottom;
+    canvas.style.cursor = overYLabels ? 'pointer' : 'default';
+  };
+}
+const stepEndMarkerPlugin = {
+  id: 'stepEndMarkerPlugin',
+  _dots: [],
+
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const dots = [];
+    this._dots = dots;
+    stepEndMarkerPlugin._dots = dots;
+
+    ctx.save();
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textBaseline = 'middle';
+
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      const meta = chart.getDatasetMeta(datasetIndex);
+      if (meta.hidden) return;
+
+      meta.data.forEach((bar, index) => {
+        const isDisposalPoint = Boolean(dataset.disposalMarkers?.[index]);
+        const value = Number(dataset.data[index]) || 0;
+        if (value <= 0 && !isDisposalPoint) return;
+
+        const xEnd = bar.x;
+        const yCenter = bar.y;
+        const barHeight = bar.height || 18;
+        const top = yCenter - barHeight / 2;
+        const bottom = yCenter + barHeight / 2;
+
+        if (isDisposalPoint) {
+          const radius = 6;
+          const clampedX = Math.min(xEnd, chart.chartArea.right - 2);
+
+          ctx.beginPath();
+          ctx.fillStyle = '#DC2626';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.arc(clampedX, yCenter, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          dots.push({
+            x: clampedX,
+            y: yCenter,
+            r: radius + 5,
+            elementLabel: chart.data.labels?.[index] || '',
+            recordedAt: dataset.disposalDates?.[index] || dataset.recordedDates?.[index],
+          });
+          return;
+        }
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 3;
+        ctx.moveTo(xEnd, top);
+        ctx.lineTo(xEnd, bottom);
+        ctx.stroke();
+
+        const label = dataset.shortCode || '';
+        const textWidth = ctx.measureText(label).width;
+        const segmentWidth = Math.abs(bar.x - bar.base);
+
+        ctx.textAlign = segmentWidth >= textWidth + 10 ? 'right' : 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.fillText(label, segmentWidth >= textWidth + 10 ? xEnd - 6 : xEnd + 5, yCenter);
+      });
+    });
+
+    ctx.restore();
+  },
+};
+
+let stepMeta
+function isDisposalStep(stepId, meta = {}) {
+  const code = (meta.label || '').split(' - ')[0]?.trim().toUpperCase();
+  return code === 'S13' || Number(stepId) === 13 || Number(stepId) === 20;
+}
+function adaptMushDataForChart(rawData, metaMap = {}) {
+  const labels = rawData.map((item) => item.mushElement);
+  const stepIdsSet = new Set();
+
+  const elementSegments = rawData.map((item) => {
+    const steps = [...(item.steps || [])].sort(
+      (a, b) => new Date(a.recorded_at) - new Date(b.recorded_at) || a.id - b.id
+    );
+
+    const map = new Map();
+    const lastStep = steps[steps.length - 1];
+    const lastIsDisposal = lastStep
+      ? isDisposalStep(lastStep.step_id, metaMap[lastStep.step_id])
+      : false;
+
+    for (let i = 0; i < steps.length; i++) {
+      const current = steps[i];
+      const next = steps[i + 1];
+      const isLast = i === steps.length - 1;
+      const currentIsDisposal = isDisposalStep(current.step_id, metaMap[current.step_id]);
+
+      let duration = 0;
+      if (next) {
+        duration = Number(next.daypassed) || 0;
+      } else if (current.recorded_at && !currentIsDisposal) {
+        duration = Math.max(0, moment().diff(moment(current.recorded_at), 'days'));
+      }
+
+      stepIdsSet.add(current.step_id);
+
+      const prev = map.get(current.step_id);
+      map.set(current.step_id, {
+        duration: (prev?.duration || 0) + duration,
+        recordedAt: current.recorded_at,
+        nextStepCode: next
+          ? (metaMap[next.step_id]?.label?.split(' - ')[0] || `S${next.step_id}`)
+          : (currentIsDisposal ? 'Eliminazione' : 'Oggi'),
+        isEndDisposal: isLast && lastIsDisposal && currentIsDisposal,
+        disposalDate: isLast && lastIsDisposal && currentIsDisposal ? current.recorded_at : null,
+      });
+    }
+
+    return map;
+  });
+
+  const sortedStepIds = [...stepIdsSet].sort((a, b) => {
+    const orderA = metaMap[a]?.sortOrder ?? a;
+    const orderB = metaMap[b]?.sortOrder ?? b;
+    return orderA - orderB;
+  });
+
+  const datasets = sortedStepIds.map((stepId) => {
+    const meta = metaMap[stepId] || {};
+    const shortCode = (meta.label || `Step ${stepId}`).split(' - ')[0];
+    const isDisposal = isDisposalStep(stepId, meta);
+
+    const data = [];
+    const recordedDates = [];
+    const nextLabels = [];
+    const disposalMarkers = [];
+    const disposalDates = [];
+
+    for (const segMap of elementSegments) {
+      const info = segMap.get(stepId);
+      data.push(info ? info.duration : 0);
+      recordedDates.push(info ? info.recordedAt : null);
+      nextLabels.push(info ? info.nextStepCode : null);
+      disposalMarkers.push(Boolean(info?.isEndDisposal));
+      disposalDates.push(info?.disposalDate || null);
+    }
+
+    return {
+      label: meta.label || `Step ${stepId}`,
+      shortCode,
+      isDisposalDataset: isDisposal,
+      disposalMarkers,
+      disposalDates,
+      data,
+      backgroundColor: meta.color || '#E2E8F0',
+      borderColor: meta.borderColor || '#94A3B8',
+      borderWidth: 1,
+      recordedDates,
+      nextLabels,
+    };
+  });
+
+  return { labels, datasets };
+}
+
+$(document).ready(async function () {
+  $("#selectLotto_BTN").click(async function (e) {
+  const valore = $('#lotto-select').val();
+  if (!valore) return;
+
+  const [id, type] = valore.split('|');
+
+  await $.ajax({
+    type: "GET",
+    url: "/statistic/statStepLotto_result",
+    data: { id, type },
+    success: function (response) {
+      const rawData = response.data || [];
+      const stepList=response.stepList;
+      console.log(stepList)
+      stepMeta=buildStepMetaFromApi(stepList)
+      console.log(stepMeta )
+      const chartData = adaptMushDataForChart(rawData, stepMeta);
+
+      const wrapper = document.getElementById('lotChartWrapper');
+      if (wrapper) {
+        wrapper.style.height = `${Math.max(320, chartData.labels.length * 32)}px`;
+      }
+
+      const canvas = document.getElementById('lotStepsChart');
+
+      // Distrugge l'istanza precedente (sia quella salvata in variabile che eventuale registro Chart.js)
+      if (lotStepsChart) {
+        lotStepsChart.destroy();
+        lotStepsChart = null;
+      }
+      const existingChart = Chart.getChart(canvas);
+      if (existingChart) {
+        existingChart.destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      lotStepsChart = new Chart(ctx, {
+  type: 'bar',
+  data: chartData,
+  plugins: [stepEndMarkerPlugin],
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: {
+    padding: { right: 40 },
+  },
+    scales: {
+      x: {
+        stacked: true,
+        title: { display: true, text: 'Giorni' },
+      },
+      y: {
+        stacked: true,
+      },
+    },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          afterLabel(context) {
+            const dt = context.dataset.recordedDates?.[context.dataIndex];
+            const nextCode = context.dataset.nextLabels?.[context.dataIndex];
+            const lines = [];
+            if (dt) lines.push(`Inizio: ${new Date(dt).toLocaleDateString('it-IT')}`);
+            if (nextCode) lines.push(`Fino a: ${nextCode}`);
+            return lines;
+          },
+        },
+      },
+    },
+  },
+});
+
+      attachYAxisClickHandler(lotStepsChart, ({ label, elementId }) => {window.open(`/mushElement/singleMushElement?elementCode=${label}`, '_blank', 'noopener,noreferrer');});
+    },
+  });
+});
+      
+  });
+  </script>
+  <%- include ('closeTag') %>

@@ -38,6 +38,12 @@ module.exports = (sequelize) => {
         allowNull: false,
         defaultValue: true,
       },
+      color:{
+        type: DataTypes.STRING,
+      },
+      borderColor:{
+        type: DataTypes.STRING,
+      },
     },
     {
       tableName: 'steps',
