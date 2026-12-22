@@ -47,7 +47,6 @@ router.get('/',async  (req, res) => {
     //         inoculumDD.push({val:elem.id,txt:elem.code_inoculum+" - "+ elem.inoculum_name})
     //     }
     // });
-    console.log(supplierDD)
     res.render("management/inoculum",{containerDD:containerDD,
                                       strainDD:strainDD,
                                       redirectId:redirectId,
