@@ -35,7 +35,7 @@ router.get('/',async  (req, res) => {
     // Inoculi degli inoculi
     //let inoculums=await db.inoculum.findAll({include:{model:db.mushElement, where:{type:"INOCULUM"}}})
     //let inoculumDD=[]
-    let supplierDD=await dropDownGenerator("supplier","inoculum")
+    let supplierDD=await dropDownGenerator("supplier","inoculi")
     let redirectId=req.query.redirectId?req.query.redirectId:null
     if(req.query.incoulumCode){
         redirectId=await db.inoculum.findOne({where:{code_inoculum:req.query.incoulumCode},attributes:["id"]}, { raw: true })
@@ -47,6 +47,7 @@ router.get('/',async  (req, res) => {
     //         inoculumDD.push({val:elem.id,txt:elem.code_inoculum+" - "+ elem.inoculum_name})
     //     }
     // });
+    console.log(supplierDD)
     res.render("management/inoculum",{containerDD:containerDD,
                                       strainDD:strainDD,
                                       redirectId:redirectId,
