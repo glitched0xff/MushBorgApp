@@ -21,12 +21,6 @@ module.exports=async (nameDD,filter=false,order=false,limitDate=360)=>{
     let queryResult
     let interval
     switch (nameDD) {
-        case "device":
-            queryResult=await db.device.findAll()
-            break;
-        case "selectDevice":
-            queryResult=await db.device.findAll(filter)
-            break;
         case "container":
             queryResult=await db.container.findAll({
                     where: {
@@ -107,17 +101,10 @@ module.exports=async (nameDD,filter=false,order=false,limitDate=360)=>{
     let optionDD=[]
     // console.log(JSON.parse(JSON.stringify(queryResult)))
 
-    if ((queryResult.length>0)&&(queryResult!=null)){
+    if (queryResult && queryResult.length > 0){
         queryResult.forEach(el => {
             let obj
             switch (nameDD) {
-                case "device":
-                    obj={val:el.id,txt:el.cod_device}
-                break;
-                case "selectDevice":
-                    obj={val:el.id,txt:el.cod_device}
-                break;
-                
                 case "container":
                     obj={val:el.id,txt:el.code_container+" - "+el.container_name}
                 break;

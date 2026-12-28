@@ -75,7 +75,7 @@ router.get('/getOneStorage',async (req,res)=>{
 
 // Inserisce last move per allineare i record alla versione del 01-12
 router.get('/inserisciLastMove',async (req,res)=>{
-    const mushElements=await db.mushElement.findAll({where:{active:1},order:[["createdAt","DESC"]]})
+    const mushElements=await db.mushElement.findAll({order:[["createdAt","DESC"]]})
     for (let index = 0; index < mushElements.length; index++) {
         const el = mushElements[index];
         let movimentation= await db.movimentation.findAll({where:{relatedId:el.id},order:[["id","ASC"]]})
@@ -85,8 +85,7 @@ router.get('/inserisciLastMove',async (req,res)=>{
             dataMagazzino=lastItem.createdAt
         }
         if(el.id==1282){
-        console.log(dataMagazzino,el.id)
-
+            console.log(dataMagazzino,el.id)
         }
 
         let updateElement=await db.mushElement.update({lastMove:dataMagazzino},{where:{id:el.id}})

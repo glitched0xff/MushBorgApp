@@ -933,6 +933,7 @@ console.log(dt.text());
         type: "GET",
         url: "/mushElement/liveSearch?str="+str+"&strainFilterId="+strainFilter,
         success: function (response) {
+          console.log(response)
           let element=response.list
           inoculiList=element
             console.log(inoculiList)
@@ -1001,7 +1002,7 @@ console.log(dt.text());
                       <td > Non sono presenti elementi </td>
                   </tr>`
           }
-          html +=`</table>
+          html +=`</tbody></table>
             </div>`
           $("#liveResult_Div").html(html)
         }

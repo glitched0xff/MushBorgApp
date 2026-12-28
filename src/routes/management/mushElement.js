@@ -802,65 +802,6 @@ router.delete('/deleteMushElementNote',async  (req, res) => {
         }
   });
 
-/** Mushroom element harvest */
-router.post('/insertHarvest',async (req,res)=>{
-    let data=req.body
-    //console.log(data)
-    let mushElementId=data.idMushElementHarvest
-    let countHarvest=await db.mushElementHarvest.count({where:{mushElementId:mushElementId}})
-    console.log(countHarvest)
-    let step = await stepFunc.checkPath(mushElementId)
-    console.log(JSON.parse(JSON.stringify(step)))
-    if (countHarvest==0){
-        await db.mushElement.update({real_fructification_date:moment(data.harvest_date,"DD-MM-YY")},
-                              {where:{id:mushElementId}})
-        await stepFunc.saveStep(mushElementId,"S08a",moment(data.harvest_date,"DD-MM-YY")) // Inserisco step di inizio flush
-        await stepFunc.saveStep(mushElementId,"S08b",moment(data.harvest_date,"DD-MM-YY")) // Inserisco step di fine flush
-    }
-    else {
-
-        let stepS08a= step.find((item) => item.step_code === "S08a")
-        console.log(stepS08a)
-        let diffDat = moment(data.harvest_date,"DD-MM-YY").diff(moment(stepS08a.recorded_at), 'days', true);
-        console.log(diffDat)
-        if (diffDat<5){
-            console.log("aggiorno")
-            await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS08a.event_id}})
-        
-        }else{
-            console.log("PAsso a S10")
-            if(!await stepFunc.checkStep(mushElementId,"S10a")){
-                await stepFunc.saveStep(mushElementId,"S10a",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di inizio flush
-                await stepFunc.saveStep(mushElementId,"S10b",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di fine flush
-            } else {
-                let stepS10a= step.find((item) => item.step_code === "S10a")
-                let diffDat = moment(data.harvest_date,"DD-MM-YY").diff(moment(stepS10a.recorded_at), 'days', true);
-                if (diffDat<5){
-                    console.log("aggiorno S10")
-                    await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS10a.event_id}})
-                }else{
-                    console.log("PAsso a S12")
-                    if(!await stepFunc.checkStep(mushElementId,"S12a")){
-                        await stepFunc.saveStep(mushElementId,"S12a",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di inizio flush
-                        await stepFunc.saveStep(mushElementId,"S12b",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di fine flush
-                    } else {
-                        let stepS12b= step.find((item) => item.step_code === "S12b")
-                        await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS12b.event_id}})
-                    }
-                }
-            }
-        }
-    }
-    await db.mushElementHarvest.create({mushElementId:mushElementId,
-                        harvest_date:moment(data.harvest_date,"DD-MM-YY"),
-                        harvest_weight:data.harvest_weight,
-                        type:data.filterCategoryHarvest,
-                        note:data.harvest_note?data.harvest_note:""})
-                    .then(async result=>{
-                        let harvest=await db.mushElementHarvest.findAll({where:{mushElementId:mushElementId,type:data.filterCategoryHarvest},limit: 300})
-                        res.status(200).json({harvest:harvest})
-                    })
-})
 
 /***
  * Gestione step
@@ -1068,6 +1009,66 @@ router.post('/insertBulkHarvest',async (req,res)=>{
     
 })
 
+/** Mushroom element harvest */
+router.post('/insertHarvest',async (req,res)=>{
+    let data=req.body
+    //console.log(data)
+    let mushElementId=data.idMushElementHarvest
+    let countHarvest=await db.mushElementHarvest.count({where:{mushElementId:mushElementId}})
+    console.log(countHarvest)
+    let step = await stepFunc.checkPath(mushElementId)
+    console.log(JSON.parse(JSON.stringify(step)))
+    if (countHarvest==0){
+        await db.mushElement.update({real_fructification_date:moment(data.harvest_date,"DD-MM-YY")},
+                              {where:{id:mushElementId}})
+        await stepFunc.saveStep(mushElementId,"S08a",moment(data.harvest_date,"DD-MM-YY")) // Inserisco step di inizio flush
+        await stepFunc.saveStep(mushElementId,"S08b",moment(data.harvest_date,"DD-MM-YY")) // Inserisco step di fine flush
+    }
+    else {
+
+        let stepS08a= step.find((item) => item.step_code === "S08a")
+        console.log(stepS08a)
+        let diffDat = moment(data.harvest_date,"DD-MM-YY").diff(moment(stepS08a.recorded_at), 'days', true);
+        console.log(diffDat)
+        if (diffDat<5){
+            console.log("aggiorno")
+            await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS08a.event_id}})
+        
+        }else{
+            console.log("PAsso a S10")
+            if(!await stepFunc.checkStep(mushElementId,"S10a")){
+                await stepFunc.saveStep(mushElementId,"S10a",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di inizio flush
+                await stepFunc.saveStep(mushElementId,"S10b",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di fine flush
+            } else {
+                let stepS10a= step.find((item) => item.step_code === "S10a")
+                let diffDat = moment(data.harvest_date,"DD-MM-YY").diff(moment(stepS10a.recorded_at), 'days', true);
+                if (diffDat<5){
+                    console.log("aggiorno S10")
+                    await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS10a.event_id}})
+                }else{
+                    console.log("PAsso a S12")
+                    if(!await stepFunc.checkStep(mushElementId,"S12a")){
+                        await stepFunc.saveStep(mushElementId,"S12a",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di inizio flush
+                        await stepFunc.saveStep(mushElementId,"S12b",moment(data.harvest_date,"DD-MM-YY"),{source:"system"}) // Inserisco step di fine flush
+                    } else {
+                        let stepS12b= step.find((item) => item.step_code === "S12b")
+                        await db.mushElementStep.update({recorded_at:moment(data.harvest_date,"DD-MM-YY")},{where:{id:stepS12b.event_id}})
+                    }
+                }
+            }
+        }
+    }
+    await db.mushElementHarvest.create({mushElementId:mushElementId,
+                        harvest_date:moment(data.harvest_date,"DD-MM-YY"),
+                        harvest_weight:data.harvest_weight,
+                        type:data.filterCategoryHarvest,
+                        note:data.harvest_note?data.harvest_note:""})
+                    .then(async result=>{
+                        let harvest=await db.mushElementHarvest.findAll({where:{mushElementId:mushElementId,type:data.filterCategoryHarvest},limit: 300})
+                        res.status(200).json({harvest:harvest})
+                    })
+})
+
 router.get('/getHarvest',async (req,res)=>{
     let data=req.query
     //console.log(data)
@@ -1263,6 +1264,7 @@ router.put('/setRate',async (req,res)=>{
  * @returns 200 - Elenco primi 50 risultati
  */
 router.get('/liveSearch',async (req,res)=>{
+    console.log(req.query)
     let str=req.query.str
     let strainFilerterId=req.query.strainFilterId?req.query.strainFilterId:null
     let whereSql={element_code:{[Op.like]:str+"%"},active:1,strainId:strainFilerterId}
@@ -1272,16 +1274,11 @@ router.get('/liveSearch',async (req,res)=>{
     //{element_code:{[Op.like]:str+"%"},active:1}
     let list=await db.mushElement.findAll({where:whereSql,
                                             limit:50,
-                                        order:[["element_code","DESC"],["type","DESC"]]})
+                                        order:[["element_code","DESC"],["type","DESC"]],raw:true})
+    console.log(list)
     res.status(200).json({list:list})
 })
 
-
-// router.get('/singleMushElement',async  (req, res) => {
-//     //console.log(req.query)
-    
-    
-//   });
 
 
 router.get('/generatePdf',async (req,res)=>{

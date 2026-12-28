@@ -34,9 +34,9 @@ router.get('/',async  (req, res) => {
         //let containerDD=await dropDownGenerator("container","SPAWN")
         let storagesDD=await dropDownGenerator("storage")
         let substrateDD=await dropDownGenerator("substrate","SPAWN","DESC",3000)
-        console.log(substrateDD)
+        //console.log(substrateDD)
         let supplierDD=await dropDownGenerator("supplier","spawn")
-        console.log(supplierDD)
+        //console.log(supplierDD)
         let inoculums=await db.inoculum.findAll()
         let container=await db.container.findAll({where:{
                                     [Op.or]: [

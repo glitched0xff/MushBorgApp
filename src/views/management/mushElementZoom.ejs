@@ -2216,14 +2216,12 @@ $("#printCode_Btn").click(function (e) {
     chiavi.forEach((chiave, index) => {
       const datiSensore = datiIot[chiave];
       
-      // Sicurezza: controlla che sia un array valido e popolato
       if (!datiSensore || !Array.isArray(datiSensore) || datiSensore.length === 0) return;
       if (chiave=="") return;
       const isFirst = index === 0;
       const activeClass = isFirst ? 'active' : '';
       const showActiveClass = isFirst ? 'show active' : '';
 
-      // --- CORREZIONE 1: Estrazione corretta dei dati dall'array ---
       const values = datiSensore.map(d => Number(Number(d.val).toFixed(2))); // Converte in numeri puri
       const labels = datiSensore.map(d => {
         const data = new Date(d.last_triggered);
@@ -2345,8 +2343,10 @@ $("#printCode_Btn").click(function (e) {
     fromIotData=$(this).attr("from")
     toIotData=$(this).attr("to")
     let sensorData=await getSensorData(storageIdIot,fromIotData,toIotData)
-      if (sensorData){
-        
+    console.log(sensorData)
+    console.log(typeof sensorData, sensorData);
+
+      if (sensorData!=null && sensorData){
       await generaTabEGrafici(sensorData)
       $('#loadingOverlay').fadeOut(200);
       $("#graph_NoData").hide();
@@ -2354,6 +2354,7 @@ $("#printCode_Btn").click(function (e) {
     } 
     else {
       $("#graph_Div").hide();
+      $('#loadingOverlay').fadeOut(200);
       $("#graph_NoData").show();
       $("#classData_BtnGrp").hide();
     }

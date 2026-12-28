@@ -32,7 +32,7 @@ i18n.configure({
 
 //
 // Middleware
-app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use(cookieParser());
 app.use(fileUpload()); 
@@ -58,22 +58,21 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use('/chartJs', express.static(__dirname + '/node_modules/chart.js/dist'));
 app.use('/chartJsZoom', express.static(__dirname + '/node_modules/chartjs-plugin-zoom'));
 app.use('/luxon', express.static(__dirname + '/node_modules/luxon/build/global'));
-// Per l'adapter Moment (aggiungi questa)
 app.use('/plugins/chart.js', express.static(path.join(__dirname, 'node_modules/chartjs-adapter-moment/dist')));
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+//app.use(express.urlencoded({ extended: true }));
 
 // Config Ejs
-const config = JSON.parse(fs.readFileSync("templateConfig.json", "utf-8"));
+const config = JSON.parse(fs.readFileSync(path.join(__dirname,"templateConfig.json"), "utf-8"));
 app.locals.config = config;
 
 // Configurazione routes
 let routeIndex = require('./routes/routeIndex');
 app.use('/', routeIndex);
-let user = require('./routes/user');
-app.use('/user', user);
+// let user = require('./routes/user');
+// app.use('/user', user);
 
 let toDo = require('./routes/todo');
 app.use('/toDo', toDo);

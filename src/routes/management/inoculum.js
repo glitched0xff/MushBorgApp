@@ -213,7 +213,7 @@ router.post('/newInoculum', async(req,res) => {
                     strainId:result.strainId,
                     storageId:data.storageId,
                     purchased:data.purchased,
-                    expected_maturation_date:data.expected_maturation_date?moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"):NULL,
+                    expected_maturation_date:data.expected_maturation_date?moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"):null,
                     createLot:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
                     type:"INOCULUM",
                     lastMove:moment(data.createLot,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
@@ -251,16 +251,14 @@ router.put('/updateInoculum', async(req,res) => {
             strainId:data.strainId,
             qt:data.qt,
             container:data.container,
-            nr_container:data.nr_container,
-            qt_container:data.qt_container,
-            uom_conmtainer:data.uom_conmtainer,
+            n_container:data.nr_container,
             expected_maturation_date:moment(data.expected_maturation_date,"DD-MM-YY").format("YYYY-MM-DD hh:mm:ss"),
             used:data.used,
             note:data.note
             },{where:{id:idInoculum}})
         .then(result=>{
             res.status(200).json({data:result})
-            db.mushElement.update({dexpected_maturation_date:ata.expected_maturation_date},{where:{relatedId:idInoculum}})
+            db.mushElement.update({expected_maturation_date:data.expected_maturation_date},{where:{relatedId:idInoculum}})
             let mushElement= db.mushElement.findAll({where:{relatedId:result.id}})
 
         })
