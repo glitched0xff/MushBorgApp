@@ -203,8 +203,10 @@ router.get('/pdf',async (req,res)=>{
         strain=JSON.parse(JSON.stringify(strain))
         strain.buyed=moment(strain.buyed).format("DD-MM-YY")
         strain.updatedAt=moment(strain.updatedAt).format("DD-MM-YY HH:MM")
+        console.log(strain)
         try {
-            const pdf=await generatePdfReport(strain,"strainReport.ejs")
+
+            const pdf=await generatePdfReport(strain,"strainReport.ejs","strain")
             if (getHtml==false){
                 res.setHeader("Content-Type", "application/pdf");
                 res.setHeader("Content-Disposition", "inline; filename=report.pdf");

@@ -20,8 +20,26 @@ const { all } = require("heic-convert");
 // const { JSDOM } = require("jsdom");
 
 /* Puppetter */
-module.exports=async (data,ejsTemplate,headerText=false,footerText=false)=>{
-    // console.log("gen")
+module.exports=async (data,ejsTemplate,pdfModel,headerText=false,footerText=false)=>{
+
+    switch (pdfModel) {
+        case "strain":
+            data=data
+            break;
+        case "inoculum":
+            data=data.mushElementObj
+            break;
+        case "spawn":
+            data=data.mushElementObj
+            break;
+        case "propagation":
+            data=data.mushElementObj
+            break;
+        case "mushElement":
+            data = data.mushElementObj
+            break;
+        
+    }
     const launchOptions = {
         args: [
             '--no-sandbox',
@@ -38,14 +56,14 @@ module.exports=async (data,ejsTemplate,headerText=false,footerText=false)=>{
         launchOptions.executablePath = '/usr/bin/chromium-browser';
     }
 
-     console.log(data.mushElementObj.parentElement)
+     console.log(data)
 
     //Converto il logo in Base64
     const logoPath = path.join(process.cwd(), "public/dist/img/", "LogoMushborgReport.png");
     const logoBuffer = fs.readFileSync(logoPath);
     const logoBase64 = `data:image/png;base64,${logoBuffer.toString("base64")}`;
 
-    const html = await ejs.renderFile("views/report/"+ejsTemplate, { data: data.mushElementObj,logoBase64:logoBase64 });
+    const html = await ejs.renderFile("views/report/"+ejsTemplate, { data: data,logoBase64:logoBase64 });
     const headerTemplate= await ejs.renderFile("views/report/reportHeader.ejs", { today: moment().format("DD-MM-YY HH:MM") });
     const footerTemplate= await ejs.renderFile("views/report/reportFooter.ejs",{logoBase64:logoBase64});
    

@@ -111,13 +111,13 @@
     <table>
       <tr>
         <td style="width: 7cm;">
-          <h2><%= data.mushElement.element_code%></h2>
+          <h2><%= data.mushElementObj.mushElement.element_code%></h2>
         </td>
         <td style="width: 4cm;">
-          Tipo di elemento: <br><%= data.mushElement.type%>
+          Tipo di elemento: <br><%= data.mushElementObj.mushElement.type%>
         </td>
         <td style="width: 4cm;">
-          Aggiornato il <br><%= data.mushElement.updatedAt %>
+          Aggiornato il <br><%= data.mushElementObj.mushElement.updatedAt %>
         </td>
       </tr>
     </table>
@@ -128,73 +128,73 @@
       <div class="warp">
         <div class="container" style="width:100%">
             <div class="elem">
-              <b>Codice:</b><br><%= data.mushElement.element_code%>
+              <b>Codice:</b><br><%= data.mushElementObj.mushElement.element_code%>
             </div>
             <div class="elem" >
-              <b>Descrizione:</b><br><%= data.parentElement.parent_name%> 
+              <b>Descrizione:</b><br><%= data.mushElementObj.parentElement.parent_name%> 
             </div>
             <div class="elem" >
-              <b>Stage:</b><br><%= data.mushElement.stageDesc%> 
+              <b>Stage:</b><br><%= data.mushElementObj.mushElement.stageDesc%> 
             </div>
         </div>
         
         <div class="container" style="width:100%">
             <div class="elem" >
-              <b>Magazzino:</b><br> <%= data.mushElement.storage.name_storage %> 
+              <b>Magazzino:</b><br> <%= data.mushElementObj.mushElement.storage.name_storage %> 
             </div>
             <div class="elem" >
-              <b>Stato:</b><br><%= data.mushElement.stato%> 
+              <b>Stato:</b><br><%= data.mushElementObj.mushElement.stato%> 
             </div>
-            <% if (data.mushElement.active==0){%>
+            <% if (data.mushElementObj.mushElement.active==0){%>
             <div class="elem" >
-              <b>Motivo prelievo:</b><br> <%= data.mushElement.pickReasonDesc %> 
+              <b>Motivo prelievo:</b><br> <%= data.mushElementObj.mushElement.pickReasonDesc %> 
             </div>
             <div class="elem" >
-              <b>Data prelievo:</b><br> <%= data.mushElement.pick_date %> 
+              <b>Data prelievo:</b><br> <%= data.mushElementObj.mushElement.pick_date %> 
             </div>
         <% } %>
         </div>
         <div class="container" style="width:100%">
             <div class="elem" >
-              <b>Contenitore:</b><br> <%= data.mushElement.contenitore_info %> 
+              <b>Contenitore:</b><br> <%= data.mushElementObj.mushElement.contenitore_info %> 
             </div>
             <div class="elem" >
-              <b>Acquistato:</b><br><%= data.parentElement.purchased? 'Si' : 'No'%> 
+              <b>Acquistato:</b><br><%= data.mushElementObj.parentElement.purchased? 'Si' : 'No'%> 
             </div>
-            <% if (data.parentElement.purchased==1){%>
+            <% if (data.mushElementObj.parentElement.purchased==1){%>
             <div class="elem" >
-              <b>Data acquisto:</b><br><%= data.parentElement.purchased_date%> 
+              <b>Data acquisto:</b><br><%= data.mushElementObj.parentElement.purchased_date%> 
             </div>
             <% } %>
             
         </div>
         <div class="container" style="width:100%">
           <div class="elem" style="width:110px !important">
-            <b>Data inizio:</b><br><%= data.mushElement.load_date%>
+            <b>Data inizio:</b><br><%= data.mushElementObj.mushElement.load_date%>
           </div>
           <div class="elem" style="width:110px !important">
-            <b>Mat. prevista:</b><br><%= data.mushElement.expected_maturation_date%>
+            <b>Mat. prevista:</b><br><%= data.mushElementObj.mushElement.expected_maturation_date%>
           </div>
           <div class="elem" style="width:110px !important">
-            <b>Mat. effettiva:</b><br><%= data.mushElement.real_maturation_date%> 
+            <b>Mat. effettiva:</b><br><%= data.mushElementObj.mushElement.real_maturation_date%> 
           </div>
           <div class="elem" style="width:110px !important">
-            <b>Frut. prevista:</b><br><%= data.mushElement.expected_fructification_date%> 
+            <b>Frut. prevista:</b><br><%= data.mushElementObj.mushElement.expected_fructification_date%> 
           </div>
           <div class="elem" style="width:110px !important">
-            <b>Frut. effettiva:</b><br><%= data.mushElement.real_fructification_date%> 
+            <b>Frut. effettiva:</b><br><%= data.mushElementObj.mushElement.real_fructification_date%> 
           </div>
         </div>
       </div>
     </div>
     
     <!-- Raccolto -->
-    <% if (data.areaView.raccolti==true){%>
+    <% if (data.mushElementObj.areaView.raccolti==true){%>
     <div class="area">
       
       <h3 class="container titleArea">Raccolti</h3>  
       <div class="container">
-        <% if (data.mushElement.mushElementHarvests.length>0){%>
+        <% if (data.mushElementObj.mushElement.mushElementHarvests.length>0){%>
           <table class="tableBody">
           <thead>
             <tr>
@@ -204,7 +204,7 @@
             </tr>
           </thead>
           <tbody>
-             <% data.mushElement.mushElementHarvests.forEach (el => {%>
+             <% data.mushElementObj.mushElement.mushElementHarvests.forEach (el => {%>
             <tr>
               <td><%= formattaDataEJS(el.harvest_date)%></td>
               <td><%= el.harvest_weight%> gr</td>
@@ -225,13 +225,13 @@
     </div>
     <% } %>
     <!-- note -->
-    <% if (data.areaView.note==true){%>
-      <!-- <%# if (data.areaView.raccolti==true){%>
+    <% if (data.mushElementObj.areaView.note==true){%>
+      <!-- <%# if (data.mushElementObj.areaView.raccolti==true){%>
       <div class="nuova-pagina"></div>
       <%# } %> -->
     <div class="area">
       <h3 class="container titleArea">Note</h3> 
-      <% if (data.mushElement.notes.length>0){%>
+      <% if (data.mushElementObj.mushElement.notes.length>0){%>
       <div class="container">
         <table class="tableBody">
           <thead>
@@ -242,7 +242,7 @@
             </tr>
           </thead>
           <tbody>
-             <% data.mushElement.notes.forEach (el => {%>
+             <% data.mushElementObj.mushElement.notes.forEach (el => {%>
             <tr>
               <td><img src="<%= el.pict%>" alt=""></td>
               <td><%= formattaDataEJS(el.check_date)%></td>
@@ -258,11 +258,11 @@
     </div>
     <% } %>
 
-    <% if (data.areaView.movimentation==true){%> 
+    <% if (data.mushElementObj.areaView.movimentation==true){%> 
     <!-- datiLotto -->
     <div class="area" style="width: 100%;">
       <h3 class="container titleArea">Movimentazioni</h3>
-      <% if (data.storageStory.length>0){%>
+      <% if (data.mushElementObj.storageStory.length>0){%>
       <div class="container">
         <table class="tableBody">
           <thead>
@@ -273,7 +273,7 @@
             </tr>
           </thead>
           <tbody>
-             <% data.storageStory.forEach (el => {%>
+             <% data.mushElementObj.storageStory.forEach (el => {%>
             <tr>
               <td><%= el.storage%></td>
               <td><%= el.from%></td>
@@ -289,41 +289,41 @@
     </div>
     <% } %>
 
-    <% if (data.areaView.datiLotto==true){%>
+    <% if (data.mushElementObj.areaView.datiLotto==true){%>
     <!-- datiLotto -->
      <div class="area" style="width: 100%; ">
       <h3 class="container titleArea">Dati lotto:</h3>
       <div class="warp">
       <div class="container">
         <div class="elem">
-          <b>Descrizione:</b><br><%= data.parentElement.parent_name%>
+          <b>Descrizione:</b><br><%= data.mushElementObj.parentElement.parent_name%>
         </div>
         <div class="elem">
-          <b>Codice lotto:</b><br><%= data.parentElement.code_parent%>
+          <b>Codice lotto:</b><br><%= data.mushElementObj.parentElement.code_parent%>
         </div>
         <div class="elem">
-          <b>Strain:</b><br><%= data.parentElement.strain.strain_name%>
+          <b>Strain:</b><br><%= data.mushElementObj.parentElement.strain.strain_name%>
         </div>
         <div class="elem">
-          <b>Specie:</b><br><%= data.parentElement.strain.species%>
+          <b>Specie:</b><br><%= data.mushElementObj.parentElement.strain.species%>
         </div>
       </div>
       <div class="container">
         <div class="elem">
-          <b>Acquistato:</b><br><%= data.parentElement.purchased ? 'Si' : 'No'%>
+          <b>Acquistato:</b><br><%= data.mushElementObj.parentElement.purchased ? 'Si' : 'No'%>
         </div>
         <div class="elem">
           <b>Acquistato da:</b><br>
-          <% if (data.parentElement.supplier){%>
-          <%= data.parentElement.supplier.supplier_name%>
+          <% if (data.mushElementObj.parentElement.supplier){%>
+          <%= data.mushElementObj.parentElement.supplier.supplier_name%>
           <% } else { %>
             -
           <% } %>
         </div>
         <div class="elem" style="margin-right: 3cm;">
           <b>Acquistato il:</b><br>
-          <% if (data.parentElement.purchased_date){%>
-          <%= data.parentElement.purchased_date%>
+          <% if (data.mushElementObj.parentElement.purchased_date){%>
+          <%= data.mushElementObj.parentElement.purchased_date%>
           <% } else { %>
             -
           <% } %>
@@ -331,43 +331,43 @@
       </div>
       <div class="container">
         <div class="elem">
-          <b>Contenitore</b><br><%= data.parentElement.container.container_name%>
+          <b>Contenitore</b><br><%= data.mushElementObj.parentElement.container.container_name%>
         </div>
         <div class="elem">
-          <b>N. contenitori</b><br><%= data.parentElement.n_container%>
+          <b>N. contenitori</b><br><%= data.mushElementObj.parentElement.n_container%>
         </div>
       <div class="elem">
-          <b>Substrato</b><br><%= data.parentElement.substrate.name_substrate%>
+          <b>Substrato</b><br><%= data.mushElementObj.parentElement.substrate.name_substrate%>
         </div>
       </div>
       <div class="container">
         <div class="elem">
-          <b>Qt substrato <%= data.parentElement.container.uom %></b><br><%= data.parentElement.substrateQt%>
+          <b>Qt substrato <%= data.mushElementObj.parentElement.container.uom %></b><br><%= data.mushElementObj.parentElement.substrateQt%>
         </div>
         <div class="elem">
-          <b>% di Inoculo</b><br><%= data.parentElement.strainPerc%>
+          <b>% di Inoculo</b><br><%= data.mushElementObj.parentElement.strainPerc%>
         </div>
         <div class="elem">
-          <b>Qt inoculo <%= data.parentElement.container.uom %></b><br><%= data.parentElement.strainWeight%>
+          <b>Qt inoculo <%= data.mushElementObj.parentElement.container.uom %></b><br><%= data.mushElementObj.parentElement.strainWeight%>
         </div>
       </div>
       <div class="container">
         <div class="elem">
-          <b>Magazzino</b><br><%= data.mushElement.storage.storage_code%> - <%= data.mushElement.storage.name_storage%>
+          <b>Magazzino</b><br><%= data.mushElementObj.mushElement.storage.storage_code%> - <%= data.mushElementObj.mushElement.storage.name_storage%>
         </div>
         <div class="elem">
-          <b>Scadenza lotto</b><br><%= data.parentElement.exp_date%>
+          <b>Scadenza lotto</b><br><%= data.mushElementObj.parentElement.exp_date%>
         </div>
       <div class="elem" style="width: 6cm;">
-          <b>Prevista maturazione</b><br><%= data.parentElement.expected_maturation_date%>
+          <b>Prevista maturazione</b><br><%= data.mushElementObj.parentElement.expected_maturation_date%>
         </div>
       </div>
       <div class="container" style="width: 100%;margin-top: 2mm;">
-      <% if (data.seeds.length>0){%>
+      <% if (data.mushElementObj.seeds.length>0){%>
       <div class="container" style="width: 100%; margin-bottom:0px; margin-bottom: 1mm;">
         <h4>Seeds</h4>
         <ul>
-          <% data.seeds.forEach (el => {%>
+          <% data.mushElementObj.seeds.forEach (el => {%>
           <li>
             <%= el.mushElementCode%> - <%= el.perc%> %
           </li>
@@ -379,46 +379,46 @@
       </div>
       </div>
     <% } %>
-    <% if (data.areaView.strain==true){%>
+    <% if (data.mushElementObj.areaView.strain==true){%>
     
     <!-- datiStrain -->
      <div class="area" style="width: 100%;   ">
       <h3 class="container titleArea">Dati strain:</h3>
         <div class="container">
           <div class="elem" >
-            <b>Codice:</b><br><%= data.parentElement.strain.code_strain%>
+            <b>Codice:</b><br><%= data.mushElementObj.parentElement.strain.code_strain%>
           </div>
           <div class="elem">
-            <b>Nome:</b><br><%= data.parentElement.strain.strain_name%>
+            <b>Nome:</b><br><%= data.mushElementObj.parentElement.strain.strain_name%>
           </div>
           <div class="elem" style="width:300px !important; ">
-            <b>Descrizione:</b><br><%= data.parentElement.strain.description%>
+            <b>Descrizione:</b><br><%= data.mushElementObj.parentElement.strain.description%>
           </div>
           
         </div>
         <div class="container" style="width: 100%;">
           <div class="elem">
-            <b>Specie:</b><br><%= data.parentElement.strain.species%>
+            <b>Specie:</b><br><%= data.mushElementObj.parentElement.strain.species%>
           </div>
           <div class="elem">
-            <b>Codice specie:</b><br><%= data.parentElement.strain.species_code%>
+            <b>Codice specie:</b><br><%= data.mushElementObj.parentElement.strain.species_code%>
           </div>
           <div class="elem">
-            <b>Fornitore:</b><br><%= data.parentElement.supplierId%>
+            <b>Fornitore:</b><br><%= data.mushElementObj.parentElement.supplierId%>
           </div>
           <div class="elem">
-            <b>Acquistato il:</b><br><%= data.parentElement.buyed%>
+            <b>Acquistato il:</b><br><%= data.mushElementObj.parentElement.buyed%>
           </div>
           
         </div>
         <div class="container" style="width: 100%;"> 
           <div class="elem" >
-            <b>Substrato consigliato:</b><br><%= data.parentElement.strain.liked_substrate%>
+            <b>Substrato consigliato:</b><br><%= data.mushElementObj.parentElement.strain.liked_substrate%>
           </div> 
           
 
           <div class="elem" style="width: 100% !important;">
-            <b>Note:</b><br><%= data.parentElement.strain.note%>
+            <b>Note:</b><br><%= data.mushElementObj.parentElement.strain.note%>
           </div>
         
         </div>
@@ -436,39 +436,39 @@
               <tbody>
                 <tr>
                   <th>Temperatura C°</th>
-                  <td><%= data.parentElement.strain.incubation_temp%></td>
-                  <td><%= data.parentElement.strain.primordia_temp%></td>
-                  <td><%= data.parentElement.strain.fructification_temp%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_temp%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_temp%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_temp%></td>
                 </tr>
                 <tr>
                   <th>Umidità %</th>
-                  <td><%= data.parentElement.strain.incubation_hum%></td>
-                  <td><%= data.parentElement.strain.primordia_hum%></td>
-                  <td><%= data.parentElement.strain.fructification_hum%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_hum%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_hum%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_hum%></td>
                 </tr>
                 <tr>
                   <th>Durata (giorni)</th>
-                  <td><%= data.parentElement.strain.incubation_len%></td>
-                  <td><%= data.parentElement.strain.primordia_len%></td>
-                  <td><%= data.parentElement.strain.fructification_len%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_len%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_len%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_len%></td>
                 </tr>
                 <tr>
                   <th>Co2 ppm</th>
-                  <td><%= data.parentElement.strain.incubation_co2%></td>
-                  <td><%= data.parentElement.strain.primordia_co2%></td>
-                  <td><%= data.parentElement.strain.fructification_co2%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_co2%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_co2%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_co2%></td>
                 </tr>
                 <tr>
                   <th>Estrazione ciclo/ora</th>
-                  <td><%= data.parentElement.strain.incubation_airExch%></td>
-                  <td><%= data.parentElement.strain.primordia_airExch%></td>
-                  <td><%= data.parentElement.strain.fructification_airExch%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_airExch%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_airExch%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_airExch%></td>
                 </tr>
                 <tr>
                   <th>Luce lux</th>
-                  <td><%= data.parentElement.strain.incubation_light%></td>
-                  <td><%= data.parentElement.strain.primordia_light%></td>
-                  <td><%= data.parentElement.strain.fructification_light%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.incubation_light%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.primordia_light%></td>
+                  <td><%= data.mushElementObj.parentElement.strain.fructification_light%></td>
                 </tr>
               </tbody>
             </table>
@@ -483,7 +483,7 @@
 <!-- 3. Configura lo script per generare il grafico -->
 <script>
     // PASSO FONDAMENTALE: Passa il dataset da EJS a JavaScript del browser
-   const rawData = <%- JSON.stringify(data.mushElement.mushElementHarvests || []) %>;
+   const rawData = <%- JSON.stringify(data.mushElementObj.mushElement.mushElementHarvests || []) %>;
 
     // Funzione di utilità per formattare le date in dd-mm-yy direttamente nel browser
     function formatDate(dateString) {

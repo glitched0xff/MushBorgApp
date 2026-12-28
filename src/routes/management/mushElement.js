@@ -1520,7 +1520,7 @@ router.get('/generatePdf',async (req,res)=>{
                         publicPath:publicPath}
 
     try {
-        const pdf=await generatePdfReport({mushElementObj:mushElementObj},"mushElementReport.ejs")
+        const pdf=await generatePdfReport({mushElementObj},"mushElementReport.ejs")
         if (getHtml==false){
             res.setHeader("Content-Type", "application/pdf");
             res.setHeader("Content-Disposition", "inline; filename=report_"+mushElement.element_code+".pdf");
