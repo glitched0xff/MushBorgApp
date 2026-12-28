@@ -9,7 +9,7 @@
         <div class="row mb-2">
           <div class="col-sm-6">
             <h1 class="m-0">Gestione magazzini
-            <!-- <button class="btn btn-xs btn-primary" id="modStorage_Btn" style="display: none;"><i class="fas fa-plus"></i> Modifca storage</button> -->
+              <button class="btn btn-xs btn-primary" id="modStorage_Btn" style="display: none;"><i class="fas fa-plus"></i> Modifca storage</button>
               <button type="button" class="btn btn-xs btn-primary" id="newStorage_Btn"><i class="fas fa-plus"></i> Nuova storage</button>
               <button class="btn btn-xs btn-primary" id="backToMain_Btn" style="display: none;"> <i class="fas fa-long-arrow-alt-left"></i> Torna a elenco storage</button>
             </h1>
@@ -65,11 +65,7 @@
                 <div class="row w-100">
                     <div class="col">
 
-                <!-- <div class="row border-bottom mb-2 pb-2 font-weight-bold w-100">
-                  Elemento <span id="storageCode" class="mx-1"></span> 
-                  <button class="btn btn-xs btn-primary mx-1" id="backToMain_Btn"> <i class="fas fa-long-arrow-alt-left"></i> Torna a elenco storagei</button>
-                  <button class="btn btn-xs btn-primary mx-1" id="modStorage_Btn"> <i class="fas fa-pen"></i> Modifica storageo</button>
-                </div> -->
+              
                 
                 <%- include('./include/ejsForm',
                   { classTxt: "storageText",
@@ -206,7 +202,8 @@
                 <div class="row w-100 m-3">
                   <button class="btn btn-xs btn-primary mx-1" id="saveNewStorage_Btn" style="display: none;" idElement=""> <i class="fas fa-pen"></i> Salva Storage </button>
                   <button class="btn btn-xs btn-primary mx-1" id="saveStorage_Btn" style="display: none;" idElement=""> <i class="fas fa-pen"></i> Salva modifica </button>
-                  <button class="btn btn-xs btn-secondary mx-1" id="abortStorage_Btn" style="display: none;" idElement=""> <i class="fas fa-pen"></i> Annulla modifica </button>
+                  <button class="btn btn-xs btn-secondary mx-1" id="abortStorage_Btn" style="display: none;" idElement=""> <i class="fas fa-pen"></i> Annulla inserimento </button>
+                  <button class="btn btn-xs btn-secondary mx-1" id="abortModStorage_Btn" style="display: none;" idElement=""> <i class="fas fa-pen"></i> Annulla modifica </button>
                   </div>
                   </div>
                 </div>
@@ -400,25 +397,38 @@
               }
              // console.log(key,data[key])
               switch (key) {
+              case "id":
+              $("#idStorage_Fld").val(value)
+                
+                break
               case "indoor":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
+                  
                 break;
               case "isDump":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
               case "rawmaterial":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
+
                 break;
               case "container":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
                 break;
               case "inoculum":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
                 break;
               case "spawn":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
                 break;
               case "propagation":
                   $("#"+key+"_Show").html((value===1)?"Sì":"No")
+                  $("#"+key+"_Fld").prop('checked', (value===1)?true:false);
                 break;
               default:
                 $("#"+key+"_Show").html(value?value:"-")
@@ -467,6 +477,7 @@
             $("#tableStorage_Crd").hide();
             $("#newStorage_Crd").show();
             $("#newStorage_Btn").hide();
+            $("#modStorage_Btn").show();
             $("#backToMain_Btn").show();
         }
       });   
@@ -537,6 +548,47 @@
         }
       });
     
+      $("#modStorage_Btn").click(function(e){
+        e.preventDefault();
+        $(".storageForm").show()
+        $(".storageText").hide()
+        $("#saveStorage_Btn").show()
+        $("#abortModStorage_Btn").show()
+      })
+
+      $("#saveStorage_Btn").click(function(e) {
+        e.preventDefault();
+        let formArr=$("#storage_FRM").serializeArray()
+        let checkItem=false
+        formArr.forEach(elem=>{
+          if ((elem.name=="rawmaterial")||(elem.name=="inoculum")||(elem.name=="spawn")||(elem.name=="propagation")||(elem.name=="container")){
+            checkItem=true
+          }
+        })
+        if (checkItem==false){
+            alert("Seleziona una tipologia di materiale contenuto nello storage")
+            return
+        }
+        if (checkForm("storage_FRM")){
+          if (confirm("Stai modificando uno storage, continuare?")){
+            $.ajax({
+              type: "POST",
+              url: "/storage/modStorage",
+              data: $("#storage_FRM").serialize(),
+              success: function (response) {
+                 window.location="/storage?redirectId="+idStorage
+              }
+            });
+          }
+        }
+        })
+
+      $("#abortModStorage_Btn").click(function(e){
+        $(".storageForm").hide()
+        $(".storageText").show()
+        $("#saveStorage_Btn").hide()
+        $("#abortModStorage_Btn").hide()
+        })
 
       $(document).on("click",".deleteStorage", function () {
         let idStorage=$(this).attr("idStorage")

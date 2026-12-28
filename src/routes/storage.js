@@ -44,12 +44,51 @@ router.post('/newStorage',async (req,res)=>{
         inoculum:req.body.inoculum?req.body.inoculum:0,
         spawn:req.body.spawn?req.body.spawn:0,
         propagation:req.body.propagation?req.body.propagation:0,
-        container:req.body.container?req.body.container:0
+        container:req.body.container?req.body.container:0,
+        indoor:req.body.indoor?req.body.indoor:0,
+        province:req.body.province,
+        address:req.body.address,
+        city:req.body.city,
+        cap: req.body.cap,
+        lat: req.body.lat,
+        long: req.body.long
     }).then(result=>{
         res.status(200).json(result)
     }).catch(err=>{
         console.log(err)
     })
+})
+
+router.post('/modStorage',async (req,res)=>{
+    console.log(req.body)
+    if (req.body.idStorage){
+        await db.storage.update({
+        name_storage:req.body.name_storage,
+        code_storage:req.body.code_storage,
+        area_HomeAssistant:req.body.area_HomeAssistant,
+        isDump:req.body.isDump,
+        note:req.body.note,
+        rawmaterial:req.body.rawmaterial?req.body.rawmaterial:0,
+        inoculum:req.body.inoculum?req.body.inoculum:0,
+        spawn:req.body.spawn?req.body.spawn:0,
+        propagation:req.body.propagation?req.body.propagation:0,
+        container:req.body.container?req.body.container:0,
+        indoor:req.body.indoor?req.body.indoor:0,
+        province:req.body.province,
+        address:req.body.address,
+        city:req.body.city,
+        cap: req.body.cap,
+        lat: req.body.lat,
+        long: req.body.long,
+        },{where:{id:req.body.idStorage}}).then(result=>{
+            res.status(200).json(result)
+        }).catch(err=>{
+            console.log(err)
+        })
+    } else {
+        res.status(433).json({message:"idStorage missed"})
+    }
+    
 })
 
 router.delete('/deleteStorage',async (req,res)=>{
