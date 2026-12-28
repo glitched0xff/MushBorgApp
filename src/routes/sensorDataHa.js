@@ -146,9 +146,9 @@ router.post('/stopBatch',async (req,res)=>{
             tempPastorizzazione:req.body.tempValue ? req.body.tempValue : null,
             tempAmbiente:req.body.tempAmbiente ? req.body.tempAmbiente : null,
             last_updated:moment()
-        }).then(result=>{
-            //console.log(JSON.parse(JSON.stringify(result)))
-                console.log("Stop batch")
+        }).then(async result=>{
+            await db.substrate.update({batched:1},{where:{code_substrate:code_substrate}})
+            console.log("Stop batch")
             res.status(200).json(result)
         }).catch(err=>{
             console.log(err)
